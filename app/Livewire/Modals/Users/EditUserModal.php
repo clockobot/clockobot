@@ -2,11 +2,15 @@
 
 namespace App\Livewire\Modals\Users;
 
+use App\Livewire\Concerns\RequiresAdmin;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 use LivewireUI\Modal\ModalComponent;
 
 class EditUserModal extends ModalComponent
 {
+    use RequiresAdmin;
+
     public User $user_to_edit;
 
     public $name;
@@ -21,7 +25,7 @@ class EditUserModal extends ModalComponent
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255',
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user_to_edit->id)],
             'locale' => 'required|in:en,fr,es,de',
             'is_admin' => 'boolean',
         ];
@@ -36,6 +40,7 @@ class EditUserModal extends ModalComponent
             'email.required' => __('validation.email_required'),
             'email.string' => __('validation.email_string'),
             'email.email' => __('validation.email_valid'),
+            'email.unique' => __('ui.email_taken'),
             'email.max' => __('validation.email_max'),
             'locale.required' => __('validation.locale_required'),
             'locale.in' => __('validation.locale_in'),

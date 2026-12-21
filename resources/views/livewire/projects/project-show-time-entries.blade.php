@@ -1,53 +1,72 @@
-<div>
-    <x-tables.table>
-        <x-slot:headers>
-            <x-tables.th class="hidden lg:table-cell " first><span class="sr-only">{{ __('timer.user') }}</span></x-tables.th>
-            <x-tables.th>{{ __('timer.client') }}</x-tables.th>
-            <x-tables.th class="hidden lg:table-cell">{{ __('timer.project') }}</x-tables.th>
-            <x-tables.th class="hidden lg:table-cell">{{ __('timer.work_type') }}</x-tables.th>
-            <x-tables.th class="hidden lg:table-cell">{{ __('timer.description') }}</x-tables.th>
-            <x-tables.th class="">{{ __('timer.duration') }}</x-tables.th>
-            <x-tables.th class="hidden lg:table-cell text-center">{{ __('timer.billable') }}</x-tables.th>
-            <x-tables.th last></x-tables.th>
-        </x-slot:headers>
+@php
+    $percent = $project->hours_consumption();
+    $minutes = $project->trackedMinutes();
+    $splits = array_filter([
+        __('ui.by_task') => $this->split('work_type'),
+        // Colleagues' hours are for admins only.
+        __('ui.by_person') => Auth::user()->is_admin ? $this->split('user') : null,
+    ], fn ($rows) => $rows?->isNotEmpty());
+@endphp
 
-        <x-slot:body>
-            @foreach($project->time_entries as $time_entry)
-                <x-tables.tr>
-                    <x-tables.td class="hidden lg:table-cell" first>
-                        <div>
-                            <x-tables.table-avatar :user="$time_entry->user" />
+<div class="contents">
+    <a href="{{ route('projects.index') }}" wire:navigate class="text-link -mb-3.5 inline-flex items-center gap-1 self-start text-sm font-semibold hover:underline"><x-ui.icon name="back" size="16" />{{ __('timer.projects') }}</a>
+
+    <x-ui.heading :title="$project->title" :intro="$project->client->name.($project->deadline ? ', '.__('ui.deadline_on', ['date' => $project->deadline->isoFormat('D MMMM YYYY')]) : '')">
+        <x-ui.button :href="route('projects.export', $project->id)">{{ __('timer.export') }}</x-ui.button>
+        <x-ui.button x-on:click="Livewire.dispatch('openModal', { component: 'modals.projects.edit-project-modal', arguments: { id: {{ $project->id }} } })">{{ __('timer.modify') }}</x-ui.button>
+    </x-ui.heading>
+
+    <section class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+            <p class="flex items-baseline gap-2.5"><span class="font-display text-[40px] leading-none font-medium">{{ format_minutes($minutes) }}</span><span class="text-muted">{{ $project->hour_estimate ? __('ui.tracked_of', ['estimate' => (float) $project->hour_estimate]) : __('ui.tracked') }}</span></p>
+            @if($project->hour_estimate)<p class="{{ $percent > 100 ? 'text-warn' : '' }} font-display text-[17px] font-semibold">{{ $project->budgetSummary() }}</p>@endif
+        </div>
+        @if($project->hour_estimate)<x-ui.bar :percent="$percent" height="8" :aria-label="__('ui.used')" />@endif
+    </section>
+
+    @if($project->description)
+        <p class="text-muted max-w-[62ch]">{{ $project->description }}</p>
+    @endif
+
+    @if($splits)
+        <div class="border-line flex flex-wrap gap-x-16 gap-y-8 border-t pt-6">
+            @foreach($splits as $title => $rows)
+                <section class="flex min-w-0 flex-[1_1_260px] flex-col gap-3.5">
+                    <h2 class="font-display text-[17px] font-semibold">{{ $title }}</h2>
+                    @foreach($rows as $row)
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex justify-between gap-3"><span class="truncate">{{ $row->label }}</span><span class="text-muted whitespace-nowrap">{{ format_minutes($row->minutes) }}</span></div>
+                            <div class="bg-track h-1 overflow-hidden rounded-full"><div class="bg-app h-full rounded-full" style="width:{{ round($row->minutes / max(1, $rows->sum('minutes')) * 100) }}%"></div></div>
                         </div>
-                    </x-tables.td>
-                    <x-tables.td>
-                        <span>{{ $time_entry->client->name }}</span>
-                        <span class="block mt-0.5 lg:hidden">{{ $time_entry->project->title }}</span>
-                        <span class="block mt-0.5 lg:hidden">{{ $time_entry->work_type->title }}</span>
-                        <span class="block mt-0.5 text-app  lg:hidden">{{ $time_entry->user->name }}</span>
-                    </x-tables.td>
-                    <x-tables.td class="hidden lg:table-cell">{{ $time_entry->project->title }}</x-tables.td>
-                    <x-tables.td class="hidden lg:table-cell">{{ $time_entry->work_type->title }}</x-tables.td>
-                    <x-tables.td class="hidden lg:table-cell lg:w-5/12">
-                        {{ (!empty($time_entry->description)) ? ((strlen($time_entry->description) > 120) ? substr($time_entry->description, 0, 120) . '...' : $time_entry->description) : __('timer.no_description') }}
-                    </x-tables.td>
-                    <x-tables.td>{{ $time_entry->calculateDurationInHours() }}</x-tables.td>
-                    <x-tables.td class="hidden lg:table-cell">
-                        <x-tables.billable-dot val="{{ $time_entry->billable }}"></x-tables.billable-dot>
-                    </x-tables.td>
-
-                    <x-tables.td last>
-                        @if($time_entry->user->id === \Illuminate\Support\Facades\Auth::id() || Auth::user()->is_admin)
-                            <x-buttons.icons.edit wire:key="{{ 'edit-' . $time_entry->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.time-entries.edit-time-entry-modal', arguments: {id: {{ $time_entry->id }} } })"></x-buttons.icons.edit>
-                            <x-buttons.icons.delete wire:key="{{ 'delete-' . $time_entry->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.time-entries.delete-time-entry-modal', arguments: {id: {{$time_entry->id}} } })"></x-buttons.icons.delete>
-                        @endif
-                    </x-tables.td>
-                </x-tables.tr>
+                    @endforeach
+                </section>
             @endforeach
+        </div>
+    @endif
 
-            @if($project->time_entries === 0)
-                <x-tables.no-results />
-            @endif
-        </x-slot:body>
-
-    </x-tables.table>
+    <section class="border-line flex flex-col gap-1.5 border-t pt-5">
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="font-display text-[17px] font-semibold">{{ __('ui.latest_entries') }}</h2>
+            <x-ui.button variant="text" :href="route('time_entries.index', ['project_id' => $project->id, 'user_id' => Auth::user()->is_admin ? '' : Auth::id()])" wire:navigate>{{ __('ui.all_entries') }}</x-ui.button>
+        </div>
+        <ul class="border-line border-t">
+            @forelse($this->entries as $entry)
+                <li wire:key="entry-{{ $entry->id }}" class="row-line entry-row flex flex-wrap items-center gap-x-6 py-2">
+                    <div class="min-w-0 flex-[999_1_260px]">
+                        <div class="font-semibold">{{ $entry->description ?: __('timer.no_description') }}</div>
+                        <div class="text-muted text-[13.5px]">{{ $entry->user->name }}@unless($entry->billable), {{ __('ui.non_billable') }}@endunless</div>
+                    </div>
+                    <div class="flex flex-[1_1_460px] items-center gap-4 max-md:flex-[1_1_100%]">
+                        <span class="min-w-0 flex-1 truncate">{{ $entry->work_type->title }}</span>
+                        <span class="text-muted w-40 whitespace-nowrap max-md:w-auto">{{ $entry->start->isoFormat('D MMMM, HH:mm') }}</span>
+                        <span class="font-display w-20 text-right text-base font-semibold whitespace-nowrap max-md:w-auto">{{ format_minutes($entry->minutes()) }}</span>
+                        <div class="w-10"><x-ui.entry-menu :entry="$entry" /></div>
+                    </div>
+                </li>
+            @empty
+                <li class="row-line text-muted py-5">{{ __('timer.no_entry') }}</li>
+            @endforelse
+        </ul>
+        {{ $this->entries->links() }}
+    </section>
 </div>

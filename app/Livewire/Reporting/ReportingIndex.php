@@ -7,121 +7,132 @@ use App\Models\Client;
 use App\Models\Project;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ReportingIndex extends Component
 {
-    public Collection $clients;
+    public const GROUPS = ['client', 'project', 'user', 'work_type', 'entries'];
 
-    public Collection $projects;
+    #[Url(except: '')]
+    public $client_id = '';
 
-    public Collection $users;
+    #[Url(except: '')]
+    public $project_id = '';
 
-    public $client_id;
+    #[Url(except: '')]
+    public $user_id = '';
 
-    public $project_id;
+    #[Url]
+    public ?string $start_date = null;
 
-    public $user_id;
+    #[Url]
+    public ?string $end_date = null;
 
-    public $time_entries;
+    #[Url(except: 'client')]
+    public string $group = 'client';
 
-    public $start_date;
-
-    public $start_time;
-
-    public $end_date;
-
-    public $end_time;
-
-    public $hours_total;
-
-    protected $listeners = [
-        'refreshTimeEntriesOnReportingIndex' => '$refresh',
-    ];
-
-    #[Computed]
-    public function clients()
+    public function mount(): void
     {
-        return Client::orderBy('name', 'asc')->get();
+        $this->start_date ??= now()->startOfMonth()->min(now()->subWeek())->toDateString();
+        $this->end_date ??= now()->toDateString();
+    }
+
+    #[On('timeEntriesUpdated')]
+    public function refresh(): void {}
+
+    /**
+     * A project belongs to one client, it makes no sense once the client changed.
+     */
+    public function updatedClientId(): void
+    {
+        $this->project_id = '';
     }
 
     #[Computed]
-    public function projects()
+    public function clients(): Collection
     {
-        return Project::orderBy('title', 'asc')->where('client_id', $this->client_id)->get();
+        return Client::orderBy('name')->get(['id', 'name']);
     }
 
     #[Computed]
-    public function users()
+    public function projects(): Collection
     {
-        return User::orderBy('name', 'asc')->get();
+        return Project::orderBy('title')
+            ->when($this->client_id, fn ($query) => $query->where('client_id', (int) $this->client_id))
+            ->get(['id', 'title']);
     }
 
     #[Computed]
-    public function time_entries()
+    public function users(): Collection
     {
-        $query = TimeEntry::query();
-
-        if (! is_null($this->client_id) && ! empty($this->client_id)) {
-            $query->where('client_id', intval($this->client_id));
-        } else {
-            $query->whereNotNull('client_id');
-        }
-
-        if (! is_null($this->project_id) && ! empty($this->project_id)) {
-            $query->where('project_id', intval($this->project_id));
-        }
-
-        if (! is_null($this->user_id) && ! empty($this->user_id)) {
-            $query->where('user_id', intval($this->user_id));
-        }
-
-        if ($this->start_date && $this->start_time) {
-            $compiled_start_date = Carbon::createFromFormat('Y-m-d H:i', $this->start_date.' '.$this->start_time)->format('Y-m-d H:i:s');
-            $query->where('start', '>=', $compiled_start_date);
-        }
-
-        if ($this->end_date && $this->end_time) {
-            $compiled_end_date = Carbon::createFromFormat('Y-m-d H:i', $this->end_date.' '.$this->end_time)->format('Y-m-d H:i:s');
-            $query->where('end', '<=', $compiled_end_date);
-        }
-
-        return $query->orderBy('start', 'desc')->get();
+        return User::orderBy('name')->get(['id', 'name']);
     }
 
     #[Computed]
-    public function hours_total()
+    public function time_entries(): Collection
     {
-        return process_hours_total($this->time_entries());
+        return TimeEntry::finished()
+            ->visibleTo(Auth::user())
+            ->with(['client', 'project', 'work_type', 'user'])
+            ->when($this->client_id, fn ($query) => $query->where('client_id', (int) $this->client_id))
+            ->when($this->project_id, fn ($query) => $query->where('project_id', (int) $this->project_id))
+            ->when($this->user_id, fn ($query) => $query->where('user_id', (int) $this->user_id))
+            ->when($this->date($this->start_date), fn ($query, $date) => $query->where('start', '>=', $date->startOfDay()))
+            ->when($this->date($this->end_date), fn ($query, $date) => $query->where('start', '<=', $date->endOfDay()))
+            ->orderBy('start', 'desc')
+            ->get();
     }
 
-    public function mount()
+    /**
+     * @return object{total: int, billable: int, free: int}
+     */
+    #[Computed]
+    public function totals(): object
     {
-        $this->clients = $this->clients();
-        $this->users = $this->users();
-
-        $this->start_date = now()->subWeek()->format('Y-m-d');
-        $this->start_time = '00:00';
-        $this->end_date = now()->format('Y-m-d');
-        $this->end_time = '23:59';
-
-        $this->time_entries = $this->time_entries();
-        $this->projects = $this->projects();
+        return TimeEntry::split($this->time_entries);
     }
 
-    public function resetData()
+    #[Computed]
+    public function rows(): Collection
     {
-        $this->redirect(request()->header('Referer'));
+        $relation = in_array($this->group, self::GROUPS, true) && $this->group !== 'entries' ? $this->group : 'client';
+
+        return $this->time_entries
+            ->groupBy($relation.'_id')
+            ->map(function (Collection $entries) use ($relation) {
+                $model = $entries->first()->{$relation};
+
+                return (object) [
+                    'id' => $model->id,
+                    'label' => $model->name ?? $model->title,
+                    ...(array) TimeEntry::split($entries),
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+    }
+
+    public function resetData(): void
+    {
+        $this->reset('client_id', 'project_id', 'user_id', 'start_date', 'end_date');
+        $this->mount();
     }
 
     public function export()
     {
-        // https://docs.laravel-excel.com/3.1/getting-started/
-        return Excel::download(new ReportExport($this->time_entries()), 'report.xlsx');
+        return Excel::download(new ReportExport($this->time_entries), 'report.xlsx');
+    }
+
+    private function date(?string $value): ?Carbon
+    {
+        return $value ? rescue(fn () => Carbon::createFromFormat('Y-m-d', $value), report: false) : null;
     }
 
     public function render()

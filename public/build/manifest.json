@@ -1,11 +1,37 @@
 {
+  "node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-ext-wght-normal.woff2": {
+    "file": "assets/red-hat-display-latin-ext-wght-normal-Do32GAgg.woff2",
+    "src": "node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2": {
+    "file": "assets/red-hat-display-latin-wght-normal-BX-N26TK.woff2",
+    "src": "node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/red-hat-text/files/red-hat-text-latin-ext-wght-normal.woff2": {
+    "file": "assets/red-hat-text-latin-ext-wght-normal-BYbCslLJ.woff2",
+    "src": "node_modules/@fontsource-variable/red-hat-text/files/red-hat-text-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2": {
+    "file": "assets/red-hat-text-latin-wght-normal-ZHr5wXre.woff2",
+    "src": "node_modules/@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-C_5RfSrv.css",
+    "file": "assets/app-CWDgK5k4.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
     "src": "resources/css/app.css",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/red-hat-display-latin-ext-wght-normal-Do32GAgg.woff2",
+      "assets/red-hat-display-latin-wght-normal-BX-N26TK.woff2",
+      "assets/red-hat-text-latin-ext-wght-normal-BYbCslLJ.woff2",
+      "assets/red-hat-text-latin-wght-normal-ZHr5wXre.woff2"
+    ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-B0huEJlg.js",
+    "file": "assets/app-m4JQBdVJ.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

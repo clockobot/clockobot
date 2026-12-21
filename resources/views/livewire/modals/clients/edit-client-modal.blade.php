@@ -1,17 +1,7 @@
-<div>
-    <x-modal-child>
-        <x-slot:title>
-            {{ __("timer.edit") . ' ' . $client_to_edit['name'] }}
-        </x-slot:title>
-        <x-forms.inputs.field wire:model="name" wire:keydown.enter="save" name="name" label="{{ __('timer.client_name') }}" value="{{ $client_to_edit['name'] }}" autofocus required />
-        <x-forms.inputs.field wire:model="contact_name" wire:keydown.enter="save" name="contact_name" label="{{ __('timer.contact_name') }}" value="{{ $client_to_edit['contact_name'] }}" />
-        <x-forms.inputs.field wire:model="contact_email" wire:keydown.enter="save" name="contact_email" label="{{ __('timer.contact_email') }}" value="{{ $client_to_edit['contact_email'] }}" />
-        <x-forms.inputs.field wire:model="contact_phone" wire:keydown.enter="save" name="contact_phone" label="{{ __('timer.contact_phone') }}" value="{{ $client_to_edit['contact_phone'] }}" />
-
-        <div class="mt-5 flex justify-between">
-            <x-buttons.secondary wire:click="$dispatch('closeModal')">{{ __('timer.cancel') }}</x-buttons.secondary>
-            <x-buttons.primary wire:click="save">{{ __('timer.save') }}</x-buttons.primary>
-        </div>
-
-    </x-modal-child>
-</div>
+<x-ui.dialog :title="__('timer.client')" submit="save">
+    <x-ui.field name="name" :label="__('timer.client_name')" wire:model="name" required autofocus />
+    <x-ui.field name="contact_name" :label="__('timer.contact_name')" wire:model="contact_name" />
+    <x-ui.field name="contact_email" type="email" :label="__('timer.contact_email')" wire:model="contact_email" />
+    <x-ui.field name="contact_phone" type="tel" :label="__('timer.contact_phone')" wire:model="contact_phone" />
+    <x-slot:aside><x-ui.button variant="text" class="!text-warn" x-on:click="Livewire.dispatch('openModal', { component: 'modals.clients.delete-client-modal', arguments: { id: {{ $client_to_edit->id }} } })">{{ __('timer.delete') }}</x-ui.button></x-slot:aside>
+</x-ui.dialog>

@@ -32,10 +32,4 @@ jobs:
       env:
         DB_CONNECTION: sqlite
         DB_DATABASE: database/database.sqlite
-      run: |
-        if [ -d "./tests/Unit" ]; then
-          php artisan test --testsuite=Unit
-        fi
-        if [ -d "./tests/Feature" ]; then
-          php artisan test --testsuite=Feature
-        fi
+      run: php artisan test

@@ -1,69 +1,31 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
-        <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
-        <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
-        <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
-        <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
-        <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
-        <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
-        <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
-        <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-
-        <meta name="msapplication-TileColor" content="#ffffff">
-        <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
-        <meta name="theme-color" content="#ffffff">
-
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css'])
+        <x-ui.head />
     </head>
 
-    <body class="relative font-sans antialiased h-full">
-        <div class="bg-white dark:bg-night-7">
-            <div class="relative flex">
+    <body data-page="{{ request()->route()?->getName() }}">
+        <div class="flex min-h-screen">
+            @persist('sidebar')
+                <x-ui.sidebar />
+            @endpersist
 
-                <x-nav.nav />
+            <div class="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+                @persist('timer')
+                    @livewire('timer-trigger')
+                @endpersist
 
-                <div class="relative z-0 flex-1">
-                    <main>
-
-                        <div class="sticky top-0 z-10 w-full h-16 flex shrink-0 items-center gap-x-4 bg-day-1 dark:bg-night-5 px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
-                            <div class="w-full">
-                                @livewire('timer-trigger')
-                            </div>
-                        </div>
-
-                        <div class="">
-                            @yield('content')
-                        </div>
-                    </main>
-                </div>
+                <main class="flex w-full flex-col gap-7 px-5 pt-6 pb-12 md:px-[clamp(20px,3vw,40px)] md:pt-8">
+                    @yield('content')
+                </main>
             </div>
-
-            @livewire('wire-elements-modal')
-
-            <x-notification />
-
-            @livewire('notifications')
         </div>
 
-        @vite(['resources/js/app.js'])
-        <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+        <x-ui.tabbar />
+
+        @livewire('utils.time-entry-actions')
+        @livewire('wire-elements-modal')
+
+        <x-ui.toasts />
     </body>
 </html>

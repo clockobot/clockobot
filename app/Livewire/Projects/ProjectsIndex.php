@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Projects;
 
+use App\Models\Client;
 use App\Models\Project;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,33 +15,44 @@ class ProjectsIndex extends Component
 {
     use WithPagination;
 
-    public string $query;
+    #[Url(except: '')]
+    public string $query = '';
 
-    protected $listeners = [
-        'refreshProjectsList' => '$refresh',
-    ];
+    #[Url(except: '')]
+    public string $client_id = '';
+
+    #[Url(except: 'title')]
+    public string $sort = 'title';
+
+    #[On('refreshProjectsList')]
+    #[On('timeEntriesUpdated')]
+    public function refresh(): void {}
+
+    public function updated(): void
+    {
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function clients(): Collection
+    {
+        return Client::orderBy('name')->get(['id', 'name']);
+    }
 
     #[Computed]
     public function projects()
     {
-        if (! empty($this->query)) {
-            return Project::with('client')
-                ->where('title', 'like', '%'.$this->query.'%')
-                ->orWhereHas('client', function ($query) {
-                    $query->where('name', 'like', '%'.$this->query.'%');
-                })
-                ->orderBy('title', 'asc')
-                ->paginate(15);
-        } else {
-            return Project::with('client')
-                ->orderBy('title', 'asc')
-                ->paginate(15);
-        }
-    }
-
-    public function search()
-    {
-        $this->resetPage();
+        return Project::with(['client', 'time_entries:id,project_id,start,end'])
+            ->when($this->query !== '', fn ($query) => $query->where(
+                fn ($query) => $query
+                    ->where('title', 'like', '%'.$this->query.'%')
+                    ->orWhereHas('client', fn ($query) => $query->where('name', 'like', '%'.$this->query.'%'))
+            ))
+            ->when($this->client_id !== '', fn ($query) => $query->where('client_id', (int) $this->client_id))
+            // Projects without a deadline come last.
+            ->when($this->sort === 'deadline', fn ($query) => $query->orderByRaw('deadline IS NULL')->orderBy('deadline'))
+            ->orderBy('title')
+            ->paginate(15);
     }
 
     public function render()

@@ -4,10 +4,11 @@ namespace App\Livewire\WorkTypes;
 
 use App\Models\WorkType;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
+use Livewire\Component;
 use Livewire\WithPagination;
-use LivewireUI\Modal\ModalComponent;
 
-class WorkTypesIndex extends ModalComponent
+class WorkTypesIndex extends Component
 {
     use WithPagination;
 
@@ -15,55 +16,69 @@ class WorkTypesIndex extends ModalComponent
 
     public string $work_type_title = '';
 
-    protected $listeners = [
-        'refreshWorkTypesList' => 'refreshWorkTypesList',
-    ];
+    public ?int $editing = null;
+
+    public string $title = '';
+
+    #[On('refreshWorkTypesList')]
+    public function refresh(): void {}
+
+    public function updatedQuery(): void
+    {
+        $this->resetPage();
+    }
 
     #[Computed]
     public function work_types()
     {
-        if (! empty($this->query)) {
-            return WorkType::where('title', 'like', '%'.$this->query.'%')
-                ->orderBy('title', 'asc')->paginate(15);
-        } else {
-            return WorkType::orderBy('title', 'asc')->paginate(15);
-        }
+        return WorkType::when($this->query !== '', fn ($query) => $query->where('title', 'like', '%'.$this->query.'%'))
+            ->orderBy('title')
+            ->paginate(15);
     }
 
-    public function rules()
+    public function addWorkType(): void
     {
-        return [
-            'work_type_title' => 'required|string|max:120',
-        ];
-    }
+        $this->validateOnly('work_type_title');
 
-    public function messages()
-    {
-        return [
-            'work_type_title.required' => 'Renseignez un titre pour ajouter une tâche.',
-            'work_type_title.max' => 'Max. 120 caractères.',
-        ];
-    }
+        WorkType::create(['title' => $this->work_type_title]);
 
-    public function addWorkType()
-    {
-        $this->validate();
-
-        $work_type = new WorkType([
-            'title' => $this->work_type_title,
-        ]);
-
-        $work_type->save();
-
-        $this->work_type_title = '';
-
-        $this->dispatch('$refresh');
+        $this->reset('work_type_title');
+        $this->dispatch('refreshTimeTrigger');
         $this->dispatch('notify', ['type' => 'success', 'message' => __('notifications.work_type_add_success')]);
     }
 
-    public function search()
+    public function edit(int $id): void
     {
-        $this->resetPage();
+        $this->resetValidation();
+        $this->editing = $id;
+        $this->title = WorkType::findOrFail($id)->title;
+    }
+
+    public function save(): void
+    {
+        $this->validateOnly('title');
+
+        WorkType::findOrFail($this->editing)->update(['title' => $this->title]);
+
+        $this->reset('editing', 'title');
+        $this->dispatch('refreshTimeTrigger');
+        $this->dispatch('notify', ['type' => 'success', 'message' => __('notifications.work_type_edit_success')]);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'work_type_title' => 'required|string|max:120',
+            'title' => 'required|string|max:120',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            '*.required' => __('validation.title_required'),
+            '*.max' => __('validation.title_max', ['max' => 120]),
+        ];
     }
 
     public function render()

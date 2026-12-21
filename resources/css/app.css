@@ -1,111 +1,283 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import '@fontsource-variable/red-hat-display/wght.css';
+@import '@fontsource-variable/red-hat-text/wght.css';
 
-/* For the dark: applied classes to work fine with trigger */
+@source '../views';
+@source '../../app';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Every colour below is a role, the dark theme only swaps the values. */
+:root {
+    --c-bg: #ffffff;
+    --c-side: #f6f7f7;
+    --c-line: #e4e8e8;
+    --c-field: #bfc9cb;
+    --c-ink: #171f26;
+    --c-muted: #56636b;
+    --c-link: #0b6f66;
+    --c-soft: #e4f4f1;
+    --c-track: #e9eded;
+    --c-warn: #a93420;
+    --c-inv: #171f26;
+    --c-invt: #ffffff;
+    --c-free: #b4e1da;
+    color-scheme: light;
+}
+
+.dark {
+    --c-bg: #171f26;
+    --c-side: #12191f;
+    --c-line: #2b3843;
+    --c-field: #4c6473;
+    --c-ink: #e6f3fc;
+    --c-muted: #98bdd7;
+    --c-link: #6ee7b7;
+    --c-soft: #213b3a;
+    --c-track: #28343e;
+    --c-warn: #ff9c86;
+    --c-inv: #e6f3fc;
+    --c-invt: #171f26;
+    --c-free: #2f6660;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-bg: var(--c-bg);
+    --color-side: var(--c-side);
+    --color-line: var(--c-line);
+    --color-field: var(--c-field);
+    --color-ink: var(--c-ink);
+    --color-muted: var(--c-muted);
+    --color-link: var(--c-link);
+    --color-soft: var(--c-soft);
+    --color-track: var(--c-track);
+    --color-warn: var(--c-warn);
+    --color-inv: var(--c-inv);
+    --color-invt: var(--c-invt);
+    --color-free: var(--c-free);
+}
+
+@theme {
+    --color-app: #4fc1b5;
+    --color-app-deep: #0d9488;
+    --color-alert: #d14b34;
+    --color-danger: #b53c27;
+    --font-sans: 'Red Hat Text Variable', system-ui, sans-serif;
+    --font-display: 'Red Hat Display Variable', system-ui, sans-serif;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    body {
+        @apply bg-bg text-ink font-sans antialiased;
+        font-size: 15px;
+        line-height: 1.45;
+        font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    [role='button'] {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-app-deep);
+        outline-offset: 2px;
+    }
+
+    ::placeholder {
+        color: var(--c-muted);
+        opacity: 1;
+    }
+}
+
 @layer components {
-
-    .page-layout {
-        @apply py-8 text-day-7 dark:text-night-1;
+    .btn {
+        @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] border px-4 text-sm font-semibold whitespace-nowrap no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-line {
+        @apply border-field bg-bg text-ink hover:bg-side;
+    }
+    .btn-main {
+        @apply border-app bg-app text-white hover:border-[#43b0a4] hover:bg-[#43b0a4];
+    }
+    .btn-dark {
+        @apply border-inv bg-inv text-invt;
+    }
+    .btn-red {
+        @apply border-danger bg-danger text-white hover:bg-[#9c3220];
+    }
+    .btn-text {
+        @apply text-link border-transparent bg-transparent px-1 hover:underline;
     }
 
-    .page-wrapper {
-        @apply w-full mx-auto px-4 md:px-8;
+    .input {
+        @apply border-field bg-bg text-ink block h-[42px] w-full rounded-[9px] border px-3 text-[15px] disabled:opacity-60;
+    }
+    textarea.input {
+        @apply h-auto py-2.5;
+    }
+    .input:focus-visible {
+        outline: 2px solid var(--color-app);
+        outline-offset: -1px;
     }
 
-    .toggle-checkbox {
-        @apply border-day-4 dark:border-night-3;
-    }
-    .toggle-checkbox:checked {
-        @apply right-0 border-emerald-600;
-        right: 0;
-    }
-    .toggle-checkbox + .toggle-label {
-        @apply bg-day-4 dark:bg-night-4;
-    }
-    .toggle-checkbox:checked + .toggle-label {
-        @apply bg-app-contrast;
+    .chip {
+        @apply border-field bg-bg text-ink h-10 max-w-full rounded-[9px] border px-3 text-sm font-medium;
     }
 
-    .nav-el {
-        @apply text-day-7 dark:text-night-1 hover:bg-day-3 dark:hover:bg-night-6 flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold;
+    select.chip,
+    select.input {
+        appearance: none;
+        padding-right: 34px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none' stroke='%237693a6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 10px center;
+        background-repeat: no-repeat;
+        text-overflow: ellipsis;
     }
 
-    .nav-el.active {
-        @apply bg-day-3 dark:bg-night-6;
+    .nav-link {
+        @apply text-ink hover:bg-track flex min-h-[38px] w-full items-center gap-[11px] rounded-lg px-2.5 text-left text-[14.5px] font-medium no-underline;
+    }
+    .nav-link[data-current],
+    .nav-link[aria-current='page'] {
+        @apply bg-soft text-link font-semibold;
     }
 
-    /* File input styles */
-    .file_input {
-        @apply w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1];
+    .menu-item {
+        @apply text-ink hover:bg-track flex min-h-10 w-full items-center gap-[11px] rounded-lg px-3 text-left text-[14.5px] font-medium no-underline;
     }
 
-    .file_input + label {
-        /* Same as primary button */
-        @apply cursor-pointer flex items-center px-4 py-2 rounded shadow-sm text-sm font-medium text-white bg-app hover:bg-app-contrast transition-colors focus:outline-none focus:ring-0;
+    .page {
+        @apply grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm transition-colors;
+    }
+
+    .row-line {
+        @apply border-line border-b;
+    }
+
+    /* The shadows stretch the hover past the text, the row itself keeps its place. */
+    .entry-row {
+        transition:
+            background-color 150ms,
+            box-shadow 150ms;
+    }
+    @media (hover: hover) {
+        .entry-row:hover {
+            background-color: var(--c-side);
+            box-shadow:
+                -10px 0 var(--c-side),
+                10px 0 var(--c-side);
+        }
+    }
+
+    .tbl {
+        @apply w-full border-separate border-spacing-0;
+    }
+    .tbl th,
+    .tbl td {
+        @apply border-line border-b px-2.5 text-left font-normal first:pl-0 last:pr-0;
+    }
+    .tbl thead th {
+        @apply text-muted py-2 text-[13px] font-medium;
+    }
+    .tbl tbody th,
+    .tbl tbody td {
+        @apply py-2.5;
+    }
+    .tbl .num {
+        @apply text-right whitespace-nowrap;
+    }
+
+    .cq {
+        container-type: inline-size;
+    }
+
+    /* On phones the dashboard shows the timer as a large block, other pages keep a thin bar. */
+    @media (width < 48rem) {
+        [data-page='dashboard'] .timer-bar {
+            @apply bg-soft flex-col items-center pt-6 pb-5 text-center;
+        }
+        [data-page='dashboard'] .timer-bar .timer-clock {
+            font-size: 52px;
+            min-width: 0;
+        }
+        [data-page='dashboard'] .timer-bar .timer-face {
+            display: block;
+        }
+        [data-page='dashboard'] .timer-bar .timer-fields {
+            @apply flex-col;
+        }
+        body:not([data-page='dashboard']) .timer-options {
+            display: none;
+        }
+    }
+
+    /* Timeline and team lanes adapt to the space they get, not to the screen. */
+    @container (width <= 800px) {
+        .tl-label {
+            display: none;
+        }
+        .tl {
+            margin-top: -14px;
+        }
+        .day-head {
+            flex-direction: column;
+        }
+    }
+    .lane-row {
+        display: grid;
+        grid-template-columns: 208px minmax(0, 1fr) 160px;
+        column-gap: 28px;
+        align-items: center;
+    }
+    @container (width <= 760px) {
+        .lane-row {
+            grid-template-columns: 160px minmax(0, 1fr) 62px;
+            column-gap: 14px;
+        }
+        .lane-hours {
+            grid-template-columns: 1fr !important;
+        }
+        .lane-hours > :last-child {
+            display: none;
+        }
+        .hour-odd {
+            visibility: hidden;
+        }
+    }
+    @container (width <= 480px) {
+        .lane-row {
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .lane-row > .lane:not(.lane-head) {
+            height: 30px !important;
+        }
+        .lane-row > .lane {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+        .lane-spacer {
+            display: none;
+        }
+        .hour-odd {
+            visibility: hidden;
+        }
     }
 }
 
-/* Other utils */
-
-strong {
-    @apply font-medium;
-}
-
-[type='checkbox']:focus, [type='radio']:focus {
-    outline: 2px solid transparent;
-    outline-offset: 0;
-    --tw-ring-offset-width: 0;
-    --tw-ring-offset-color: transparent;
-    --tw-ring-color: transparent;
-    --tw-ring-offset-shadow: none;
-    --tw-ring-shadow: none;
-    box-shadow: none;
-}
-
-[type='checkbox'] {
-    @apply text-app;
-}
-
-[type='checkbox']:checked,
-[type='checkbox']:checked:hover {
-    @apply bg-app;
-}
-
-#nprogress .bar {
-    @apply bg-app !important;
-}
-
-/* Loader */
-.loader {
-    width: 100%;
-    height: 100%;
-    border: 3px solid #FFF;
-    border-radius: 50%;
-    display: inline-block;
-    position: relative;
-    box-sizing: border-box;
-    animation: rotation 1s linear infinite;
-}
-.loader::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 3px solid;
-    border-color: #4FC1B5 transparent;
-}
-
-@keyframes rotation {
-    0% {
-        transform: rotate(0deg);
+@keyframes beat {
+    50% {
+        opacity: 0.35;
     }
-    100% {
-        transform: rotate(360deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .beat {
+        animation: beat 2s ease-in-out infinite;
     }
 }

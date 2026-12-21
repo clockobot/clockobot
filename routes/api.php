@@ -21,10 +21,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('login', [UserController::class, 'login']);
-Route::post('register', [UserController::class, 'register']);
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('login', [UserController::class, 'login']);
+    Route::post('register', [UserController::class, 'register']);
+});
 
-Route::middleware('auth:api', 'throttle:50000,1000000')->group(function () {
+Route::middleware(['auth:api', 'verified', 'throttle:50000,1000000'])->group(function () {
     // Dashboard
     Route::get('dashboard/hours', [DashboardController::class, 'get_hours_counts']);
     Route::get('dashboard/works', [DashboardController::class, 'get_latest_work']);
@@ -79,6 +81,6 @@ Route::middleware('auth:api', 'throttle:50000,1000000')->group(function () {
 
 });
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'verified'])->get('/user', function (Request $request) {
     return $request->user();
 });

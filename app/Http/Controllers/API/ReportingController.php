@@ -6,20 +6,24 @@ use App\Exports\ReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\TimeEntry;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ReportingController extends Controller
 {
     /**
      * Reporting API: List time entries for the past week.
      */
-    public function list(): \Illuminate\Http\JsonResponse
+    public function list(): JsonResponse
     {
         $startOfWeek = Carbon::now()->subWeek()->startOfDay();
         $endOfToday = Carbon::now()->endOfDay();
 
-        $time_entries = TimeEntry::whereNotNull('client_id')
+        $time_entries = TimeEntry::visibleTo(Auth::user())->whereNotNull('client_id')
             ->whereBetween('start', [$startOfWeek, $endOfToday])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -30,7 +34,7 @@ class ReportingController extends Controller
     /**
      * Get filtered results based on provided criteria.
      */
-    public function get_filtered_results(Request $request): \Illuminate\Http\JsonResponse
+    public function get_filtered_results(Request $request): JsonResponse
     {
         $validator = $this->validateFilters($request);
 
@@ -38,7 +42,7 @@ class ReportingController extends Controller
             return response()->json(['error' => $validator->errors()], 422); // 422 Unprocessable Entity
         }
 
-        $query = TimeEntry::query();
+        $query = TimeEntry::visibleTo(Auth::user());
 
         if ($request->filled('client_id')) {
             $query->where('client_id', $request->client_id);
@@ -72,18 +76,25 @@ class ReportingController extends Controller
     /**
      * Generate and export the report.
      *
-     * @return \Illuminate\Http\JsonResponse|void
+     * @return JsonResponse|void
      */
-    public function get_export(Request $request): \Illuminate\Http\JsonResponse
+    public function get_export(Request $request): JsonResponse
     {
         if ($request->has('data')) {
-            $export = new ReportExport(json_decode($request->data));
+            // Only the ids are trusted, the rest is read again among the entries this user can see.
+            $entries = TimeEntry::finished()
+                ->visibleTo(Auth::user())
+                ->with(['client', 'project', 'user'])
+                ->whereIn('id', collect(json_decode($request->data))->pluck('id')->filter(fn ($id) => is_numeric($id)))
+                ->latest('start')
+                ->get();
+            $export = new ReportExport($entries);
 
-            $fileName = 'report-'.now()->format('Y-m-d_H-i-s').'.xlsx';
+            $fileName = 'report-'.now()->format('Y-m-d_H-i-s').'-'.Str::random(16).'.xlsx';
             $filePath = 'exports/'.$fileName;
             $export->store($filePath, 'local');
 
-            $url = url('storage/'.$filePath);
+            $url = URL::temporarySignedRoute('exports.download', now()->addMinutes(30), ['filename' => $fileName]);
 
             return response()->json(['success' => $url], $this->httpStatusOk);
         }

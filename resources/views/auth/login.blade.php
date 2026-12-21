@@ -1,47 +1,20 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth.auth-session-status class="mb-4" :status="session('status')" />
+    <h1 class="font-display text-[27px] font-semibold">{{ __('timer.login') }}</h1>
 
-    <form method="POST" action="{{ route('login') }}">
+    @if(session('status'))<p role="status" class="bg-soft text-link rounded-[9px] px-3.5 py-2.5 text-sm font-medium">{{ session('status') }}</p>@endif
+
+    <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-[18px]">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-auth.input-label for="email" :value="__('timer.email')" class="text-day-7 dark:text-night-1" />
-            <x-auth.text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-auth.input-error :messages="$errors->get('email')" class="mt-2" />
+        <x-ui.field name="email" type="email" :label="__('timer.email')" :value="old('email')" required autofocus autocomplete="username" />
+        <div class="relative">
+            <x-ui.field name="password" type="password" :label="__('timer.password')" required autocomplete="current-password" />
+            <a href="{{ route('password.request') }}" class="text-link absolute top-0 right-0 text-sm font-medium hover:underline">{{ __('ui.forgotten') }}</a>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-auth.input-label for="password" :value="__('timer.password')" class="text-day-7 dark:text-night-1" />
-
-            <x-auth.text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-auth.input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ml-2 text-sm text-day-7 dark:text-night-1">{{ __('timer.remember_me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline-offset-4 underline text-sm text-day-7 dark:text-night-1 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('timer.forgotten_password') }}
-                </a>
-            @endif
-
-            <x-auth.primary-button class="ml-3">
-                {{ __('timer.login') }}
-            </x-auth.primary-button>
-        </div>
+        <x-ui.checkbox name="remember" :label="__('timer.remember_me')" />
+        <x-ui.button type="submit" variant="main" class="!min-h-11 w-full">{{ __('timer.login') }}</x-ui.button>
     </form>
+
+    @if(Route::has('register'))
+        <p class="text-muted text-sm">{{ __('ui.no_account') }} <a href="{{ route('register') }}" class="text-link font-semibold hover:underline">{{ __('timer.create_account') }}</a></p>
+    @endif
 </x-guest-layout>

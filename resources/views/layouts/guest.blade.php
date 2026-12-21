@@ -1,48 +1,38 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
-        <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
-        <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
-        <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
-        <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
-        <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
-        <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
-        <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
-        <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-
-        <meta name="msapplication-TileColor" content="#ffffff">
-        <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
-        <meta name="theme-color" content="#ffffff">
-
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <x-ui.head />
     </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-day-1 dark:bg-night-8">
-            <div>
-                <a href="/">
-                    <x-auth.application-logo class="w-20 h-20" />
-                </a>
-            </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 shadow-md overflow-hidden sm:rounded-lg bg-white border border-night-1 dark:border-0 dark:bg-night-7">
-                {{ $slot }}
-            </div>
+    <body>
+        <div class="flex min-h-screen flex-wrap gap-4 p-4">
+            <section class="bg-soft hidden min-w-0 flex-[1_1_340px] flex-col gap-6 rounded-[20px] px-8 pt-7 pb-8 md:flex">
+                <x-ui.logo class="w-32" />
+                <div class="m-auto flex flex-col items-center gap-6 pb-7">
+                    <div class="relative h-[255px] w-[260px]" x-data="{ now: new Date() }" x-init="setInterval(() => now = new Date(), 15000)">
+                        <img src="{{ asset('images/mascot/clockobot-clock.svg') }}" alt="" class="absolute inset-0 size-full">
+                        <svg aria-hidden="true" viewBox="-4 -4 330 324" class="absolute inset-0 size-full" fill="none" stroke="#13201F" stroke-linecap="round">
+                            <path d="M47.5 167.5V157" stroke-width="3.4" :transform="`rotate(${(now.getHours() % 12) * 30 + now.getMinutes() / 2} 47.5 167.5)`"/>
+                            <path d="M47.5 167.5V151.5" stroke-width="2.4" :transform="`rotate(${now.getMinutes() * 6} 47.5 167.5)`"/>
+                            <circle cx="47.5" cy="167.5" r="2.6" fill="#D14B34" stroke-width="1"/>
+                        </svg>
+                    </div>
+                    <div class="max-w-[380px] text-center">
+                        <p class="font-display mb-2 text-2xl leading-tight font-semibold tracking-[-.01em] text-balance">{{ __('ui.tagline') }}</p>
+                        <p class="text-muted text-pretty">{{ __('ui.tagline_intro') }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="flex min-w-0 flex-[1_1_340px] flex-col justify-center px-2 py-8 md:px-6">
+                <div class="mx-auto flex w-full max-w-[336px] flex-col gap-[18px]">
+                    <div class="mb-4 flex items-center gap-2.5 md:hidden">
+                        <img src="{{ asset('images/mascot/head.svg') }}" alt="" width="40" height="33">
+                        <x-ui.logo />
+                    </div>
+                    {{ $slot }}
+                </div>
+            </section>
         </div>
     </body>
 </html>

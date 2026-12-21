@@ -105,7 +105,7 @@ class ReportingIndexTest extends TestCase
     public function test_reporting_index_user_filter(): void
     {
         $user = User::factory()->create();
-        $user2 = $this->createLoggedUser();
+        $user2 = $this->createLoggedAdminUser();
 
         $client = Client::factory()->create();
         $client2 = Client::factory()->create();
@@ -180,5 +180,49 @@ class ReportingIndexTest extends TestCase
             // Assert that the correct export is downloaded by matching the view name returned (need to return a true/false condition)
             return $export->view()->name() === 'exports.timesheet';
         });
+    }
+
+    #[Group('reporting')]
+    public function test_users_only_see_their_own_hours(): void
+    {
+        $this->entryFor(User::factory()->create());
+        $this->entryFor($this->createLoggedUser());
+
+        Livewire::test(ReportingIndex::class)->assertCount('time_entries', 1);
+
+        $this->createLoggedAdminUser();
+        Livewire::test(ReportingIndex::class)->assertCount('time_entries', 2);
+    }
+
+    #[Group('reporting')]
+    public function test_hours_are_grouped_and_split_by_billable(): void
+    {
+        $user = $this->createLoggedUser();
+        $first = $this->entryFor($user, ['billable' => true]);
+        $this->entryFor($user, ['client_id' => $first->client_id, 'project_id' => $first->project_id, 'start' => now()->subHour(), 'billable' => false]);
+        $this->entryFor($user, ['start' => now()->subMinutes(30), 'billable' => true]);
+
+        $test = Livewire::test(ReportingIndex::class);
+        $this->assertSame([210, 150, 60], [$test->totals->total, $test->totals->billable, $test->totals->free]);
+        $this->assertSame([180, 30], $test->rows->pluck('total')->all());
+        $this->assertSame($first->client->name, $test->rows->first()->label);
+
+        foreach (ReportingIndex::GROUPS as $group) {
+            $test->set('group', $group)->dispatch('timeEntriesUpdated')->assertOk();
+        }
+    }
+
+    #[Group('reporting')]
+    public function test_changing_the_client_clears_the_project_and_bad_dates_are_ignored(): void
+    {
+        $entry = $this->entryFor($this->createLoggedUser());
+
+        Livewire::test(ReportingIndex::class)
+            ->set('project_id', (string) $entry->project_id)
+            ->set('client_id', (string) $entry->client_id)
+            ->assertSet('project_id', '')
+            ->set('start_date', 'nope')
+            ->set('end_date', '')
+            ->assertCount('time_entries', 1);
     }
 }

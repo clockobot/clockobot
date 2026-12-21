@@ -16,14 +16,15 @@ class VerifyEmailController extends Controller
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
         // Enable this if you want to use "hasVerifiedEmail redirects"
-        //if ($request->user()->hasVerifiedEmail()) {
+        // if ($request->user()->hasVerifiedEmail()) {
         //    return redirect()->intended(AppServiceProvider::HOME.'?verified=1');
-        //}
+        // }
 
         if ($request->user()->markEmailAsVerified()) {
             event(new Verified($request->user()));
         }
 
-        return redirect()->intended(AppServiceProvider::HOME.'?verified=1');
+        return redirect()->intended(AppServiceProvider::HOME)
+            ->with('toast', ['type' => 'success', 'message' => __('ui.email_verified')]);
     }
 }
