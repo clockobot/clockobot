@@ -9,8 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "filament/notifications": "^3.3.52",
-        "laravel/framework": "^11.46.2",
+        "laravel/framework": "^12.60",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.6.4",
@@ -71,10 +70,6 @@
             "php-http/discovery": true
         },
         "audit": {
-            "ignore": {
-                "PKSA-mdq4-51ck-6kdq": "Laravel CRLF in default email rule (CVE-2026-48019) affects all Laravel 11.x; no patch backported. Not in Dependabot alert list.",
-                "PKSA-zwc5-qtrz-zm1n": "illuminate/mail advisory affects all Laravel 11.x up to 11.51.0; we are pinned to 11.46 line."
-            }
         }
     },
     "minimum-stability": "stable",
