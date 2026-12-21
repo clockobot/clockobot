@@ -61,7 +61,6 @@
 @theme {
     --color-app: #4fc1b5;
     --color-app-deep: #0d9488;
-    --color-app-ink: #10201f;
     --color-alert: #d14b34;
     --color-danger: #b53c27;
     --font-sans: 'Red Hat Text Variable', system-ui, sans-serif;
@@ -104,7 +103,7 @@
         @apply border-field bg-bg text-ink hover:bg-side;
     }
     .btn-main {
-        @apply border-app bg-app text-app-ink hover:border-[#43b0a4] hover:bg-[#43b0a4];
+        @apply border-app bg-app text-white hover:border-[#43b0a4] hover:bg-[#43b0a4];
     }
     .btn-dark {
         @apply border-inv bg-inv text-invt;
@@ -151,6 +150,10 @@
 
     .menu-item {
         @apply text-ink hover:bg-track flex min-h-10 w-full items-center gap-[11px] rounded-lg px-3 text-left text-[14.5px] font-medium no-underline;
+    }
+
+    .page {
+        @apply grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm transition-colors;
     }
 
     .row-line {

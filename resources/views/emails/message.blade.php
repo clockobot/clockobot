@@ -50,7 +50,7 @@
                             <p class="ink" style="margin:0 0 24px;color:#171f26;">{{ $body }}</p>
 
                             <table role="presentation" cellpadding="0" cellspacing="0">
-                                <tr><td bgcolor="#4fc1b5" style="border-radius:9px;"><a href="{{ $url }}" style="display:inline-block;padding:14px 24px;color:#10201f;font-family:{{ $text }};font-size:15px;font-weight:600;text-decoration:none;">{{ $action }}</a></td></tr>
+                                <tr><td bgcolor="#4fc1b5" style="border-radius:9px;"><a href="{{ $url }}" style="display:inline-block;padding:14px 24px;color:#ffffff;font-family:{{ $text }};font-size:15px;font-weight:600;text-decoration:none;">{{ $action }}</a></td></tr>
                             </table>
 
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">

@@ -33,7 +33,9 @@ abstract class TestCase extends BaseTestCase
     {
         $user = User::factory()->create(['is_admin' => 0, 'locale' => 'en']);
 
-        auth()->logout();
+        auth()->guard('web')->logout();
+        auth()->shouldUse('web');
+        auth()->forgetGuards();
         $this->followingRedirects()->post('/login', [
             'email' => $user->email,
             'password' => 'password',
@@ -48,7 +50,9 @@ abstract class TestCase extends BaseTestCase
     {
         $user = User::factory()->create(['is_admin' => 1]);
 
-        auth()->logout();
+        auth()->guard('web')->logout();
+        auth()->shouldUse('web');
+        auth()->forgetGuards();
         $this->followingRedirects()->post('/login', [
             'email' => $user->email,
             'password' => 'password',

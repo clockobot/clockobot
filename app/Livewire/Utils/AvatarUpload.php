@@ -23,7 +23,8 @@ class AvatarUpload extends Component
     public function updatedPhoto()
     {
         $this->validate([
-            'photo' => 'image|max:20000',
+            // No SVG: it can carry scripts, and avatars are served from our own domain.
+            'photo' => 'image|mimes:jpg,jpeg,png,gif,webp|max:20000',
         ]);
 
         if ($this->user->avatar) {

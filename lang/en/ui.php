@@ -159,4 +159,6 @@ return [
     'not_found' => 'This page does not exist',
     'not_found_text' => 'It was deleted or the address is incomplete.',
     'back_today' => 'Back to today',
+    'page_range' => ':from to :to of :total',
+    'verify_email_first' => 'Please confirm your email address first.',
 ];

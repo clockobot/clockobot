@@ -54,6 +54,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         ];
     }
 
+    /**
+     * A new password also closes the API sessions opened with the old one.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if ($user->wasChanged('password')) {
+                $user->tokens()->delete();
+            }
+        });
+    }
+
     public function preferredLocale(): ?string
     {
         return $this->locale;

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\TimeEntry;
+use App\Models\User;
 
 class TimeEntryService
 {
@@ -11,11 +12,11 @@ class TimeEntryService
      *
      * This method calculates the total hours by summing up the duration
      * of all completed time entries (whereNotNull('end')) within the
-     * specified date range.
+     * specified date range, among those the viewer is allowed to see.
      */
-    public function getTotalHours($startDate, $endDate): float
+    public function getTotalHours($startDate, $endDate, User $viewer): float
     {
-        return TimeEntry::whereBetween('start', [$startDate, $endDate])
+        return TimeEntry::visibleTo($viewer)->whereBetween('start', [$startDate, $endDate])
             ->whereNotNull('end')
             ->get()
             ->sum(fn ($timeEntry) => $timeEntry->start->diffInMinutes($timeEntry->end)) / 60;

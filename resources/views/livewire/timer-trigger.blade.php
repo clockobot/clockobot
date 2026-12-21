@@ -82,7 +82,7 @@
                     <span aria-hidden="true" class="bg-alert beat size-3 rounded-[3px]"></span>
                 </button>
             @else
-                <button type="button" wire:click="startTimer" wire:loading.attr="disabled" wire:target="startTimer" aria-label="{{ __('ui.start_timer') }}" title="{{ __('ui.start_timer') }}" class="bg-app text-app-ink grid size-[42px] shrink-0 place-items-center rounded-full pl-0.5 max-md:[[data-page=dashboard]_&]:mt-2 max-md:[[data-page=dashboard]_&]:h-12 max-md:[[data-page=dashboard]_&]:w-full">
+                <button type="button" wire:click="startTimer" wire:loading.attr="disabled" wire:target="startTimer" aria-label="{{ __('ui.start_timer') }}" title="{{ __('ui.start_timer') }}" class="bg-app text-white hover:bg-[#43b0a4] transition-colors grid size-[42px] shrink-0 place-items-center rounded-full pl-0.5 max-md:[[data-page=dashboard]_&]:mt-2 max-md:[[data-page=dashboard]_&]:h-12 max-md:[[data-page=dashboard]_&]:w-full">
                     <svg aria-hidden="true" width="11" height="12" viewBox="0 0 13 14"><path d="M2 1.5v11a.8.8 0 0 0 1.2.7l8.6-5.500a.8.8 0 0 0 0-1.400L3.200.8A.8.8 0 0 0 2 1.500z" fill="currentColor"/></svg>
                 </button>
             @endif

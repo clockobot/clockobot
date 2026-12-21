@@ -159,4 +159,6 @@ return [
     'not_found' => 'Cette page n\'existe pas',
     'not_found_text' => 'Elle a été supprimée ou l\'adresse est incomplète.',
     'back_today' => 'Retour à aujourd\'hui',
+    'page_range' => ':from à :to sur :total',
+    'verify_email_first' => 'Confirmez d’abord votre adresse email.',
 ];

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ReportingController extends Controller
 {
@@ -80,9 +81,16 @@ class ReportingController extends Controller
     public function get_export(Request $request): JsonResponse
     {
         if ($request->has('data')) {
-            $export = new ReportExport(json_decode($request->data));
+            // Only the ids are trusted, the rest is read again among the entries this user can see.
+            $entries = TimeEntry::finished()
+                ->visibleTo(Auth::user())
+                ->with(['client', 'project', 'user'])
+                ->whereIn('id', collect(json_decode($request->data))->pluck('id')->filter(fn ($id) => is_numeric($id)))
+                ->latest('start')
+                ->get();
+            $export = new ReportExport($entries);
 
-            $fileName = 'report-'.now()->format('Y-m-d_H-i-s').'.xlsx';
+            $fileName = 'report-'.now()->format('Y-m-d_H-i-s').'-'.Str::random(16).'.xlsx';
             $filePath = 'exports/'.$fileName;
             $export->store($filePath, 'local');
 

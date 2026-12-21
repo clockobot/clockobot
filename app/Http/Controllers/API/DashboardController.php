@@ -19,9 +19,9 @@ class DashboardController extends Controller
     {
         $service = new TimeEntryService;
 
-        $monthly_count = $service->getTotalHours(now()->subMonth(), now());
-        $weekly_count = $service->getTotalHours(now()->subWeek(), now());
-        $daily_count = $service->getTotalHours(now()->startOfDay(), now());
+        $monthly_count = $service->getTotalHours(now()->subMonth(), now(), Auth::user());
+        $weekly_count = $service->getTotalHours(now()->subWeek(), now(), Auth::user());
+        $daily_count = $service->getTotalHours(now()->startOfDay(), now(), Auth::user());
 
         $data = [
             'monthly_count' => $monthly_count,
@@ -39,6 +39,7 @@ class DashboardController extends Controller
                 $query->select(DB::raw('MAX(id)'))
                     ->from('time_entries')
                     ->whereNotNull('end')
+                    ->when(! Auth::user()->is_admin, fn ($query) => $query->where('user_id', Auth::id()))
                     ->groupBy('project_id');
             })
             ->orderBy('created_at', 'desc')

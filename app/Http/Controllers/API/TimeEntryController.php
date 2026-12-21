@@ -32,6 +32,8 @@ class TimeEntryController extends Controller
      */
     public function init_time_entry(Request $request): JsonResponse
     {
+        $this->forceOwner($request);
+
         $time_entry_check = TimeEntry::where('user_id', $request->user_id)
             ->whereNull('end')
             ->get();
@@ -62,6 +64,8 @@ class TimeEntryController extends Controller
      */
     public function create_time_entry(Request $request): JsonResponse
     {
+        $this->forceOwner($request);
+
         $validator = $this->validateTimeEntry($request, [
             'start' => 'required',
             'end' => 'required',
@@ -197,6 +201,16 @@ class TimeEntryController extends Controller
             ->first();
 
         return response()->json(['success' => $time_entry ?? []], $this->httpStatusOk);
+    }
+
+    /**
+     * Only admins can log time for somebody else.
+     */
+    private function forceOwner(Request $request): void
+    {
+        if (! Auth::user()->is_admin) {
+            $request->merge(['user_id' => Auth::id()]);
+        }
     }
 
     /**

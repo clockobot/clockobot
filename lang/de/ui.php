@@ -159,4 +159,6 @@ return [
     'not_found' => 'Diese Seite gibt es nicht',
     'not_found_text' => 'Sie wurde gelöscht oder die Adresse ist unvollständig.',
     'back_today' => 'Zurück zu heute',
+    'page_range' => ':from bis :to von :total',
+    'verify_email_first' => 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.',
 ];
