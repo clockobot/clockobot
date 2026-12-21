@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TimeEntry;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 
 class ReportingController extends Controller
@@ -83,7 +84,7 @@ class ReportingController extends Controller
             $filePath = 'exports/'.$fileName;
             $export->store($filePath, 'local');
 
-            $url = url('storage/'.$filePath);
+            $url = URL::temporarySignedRoute('exports.download', now()->addMinutes(30), ['filename' => $fileName]);
 
             return response()->json(['success' => $url], $this->httpStatusOk);
         }

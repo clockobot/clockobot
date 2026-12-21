@@ -16,11 +16,14 @@ class DeleteTimeEntryModal extends ModalComponent
     public function mount($id)
     {
         $this->user = User::find(Auth::id());
-        $this->time_entry_to_delete = TimeEntry::find($id);
+        $this->time_entry_to_delete = TimeEntry::findOrFail($id);
+        abort_unless($this->time_entry_to_delete->canBeManagedBy($this->user), 403);
     }
 
     public function confirmDelete()
     {
+        abort_unless($this->time_entry_to_delete->canBeManagedBy(Auth::user()), 403);
+
         // Only way I found with sqlite
         TimeEntry::find($this->time_entry_to_delete->id)->delete();
 

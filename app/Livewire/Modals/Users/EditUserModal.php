@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Modals\Users;
 
+use App\Livewire\Concerns\RequiresAdmin;
 use App\Models\User;
 use LivewireUI\Modal\ModalComponent;
 
 class EditUserModal extends ModalComponent
 {
+    use RequiresAdmin;
+
     public User $user_to_edit;
 
     public $name;

@@ -40,6 +40,7 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'is_admin' => User::doesntExist(), // only the very first account is an admin
         ]);
 
         event(new Registered($user));

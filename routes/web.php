@@ -52,6 +52,6 @@ Route::get('storage/exports/{filename}', function ($filename) {
     } else {
         abort(404); // File not found
     }
-})->where('filename', '.+');
+})->where('filename', '[A-Za-z0-9_\-]+\.xlsx')->middleware('signed')->name('exports.download');
 
 require __DIR__.'/auth.php';

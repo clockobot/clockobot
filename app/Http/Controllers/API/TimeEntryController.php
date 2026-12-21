@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\TimeEntry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class TimeEntryController extends Controller
@@ -68,7 +69,7 @@ class TimeEntryController extends Controller
             'project_id' => 'required|integer',
             'work_type_id' => 'required|integer',
             'description' => 'nullable',
-            'link' => 'nullable',
+            'link' => 'nullable|url:http,https',
             'billable' => 'boolean',
         ]);
 
@@ -106,6 +107,10 @@ class TimeEntryController extends Controller
             return response()->json(['error' => 'Time entry not found'], 404);
         }
 
+        if (! $time_entry->canBeManagedBy(Auth::user())) {
+            return response()->json(['error' => 'Forbidden'], 403);
+        }
+
         $validator = $this->validateTimeEntry($request, [
             'start' => 'required',
             'end' => 'required',
@@ -113,7 +118,7 @@ class TimeEntryController extends Controller
             'project_id' => 'required|integer',
             'work_type_id' => 'required|integer',
             'description' => 'nullable',
-            'link' => 'nullable',
+            'link' => 'nullable|url:http,https',
             'billable' => 'boolean',
         ]);
 
@@ -121,7 +126,14 @@ class TimeEntryController extends Controller
             return response()->json(['error' => $validator->errors()], 422); // 422 Unprocessable Entity
         }
 
-        $time_entry->update($request->only(['start', 'end', 'client_id', 'project_id', 'user_id', 'work_type_id', 'description', 'link', 'billable']));
+        $fields = ['start', 'end', 'client_id', 'project_id', 'work_type_id', 'description', 'link', 'billable'];
+
+        // Only admins can reassign an entry to someone else
+        if (Auth::user()->is_admin) {
+            $fields[] = 'user_id';
+        }
+
+        $time_entry->update($request->only($fields));
 
         return response()->json(['success' => $time_entry], $this->httpStatusOk);
     }
@@ -135,6 +147,10 @@ class TimeEntryController extends Controller
 
         if (! $time_entry) {
             return response()->json(['error' => 'Time entry not found'], 404);
+        }
+
+        if (! $time_entry->canBeManagedBy(Auth::user())) {
+            return response()->json(['error' => 'Forbidden'], 403);
         }
 
         $time_entry->delete();

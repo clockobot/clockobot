@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Modals\Users;
 
+use App\Livewire\Concerns\RequiresAdmin;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use LivewireUI\Modal\ModalComponent;
 
 class DeleteUserModal extends ModalComponent
 {
+    use RequiresAdmin;
+
     public User $user_to_delete;
 
     public function mount($id)

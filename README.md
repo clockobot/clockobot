@@ -61,7 +61,7 @@ Feel free to use the setup you like when using Laravel apps: https://laravel.com
 
 ### First connexion
 
-Open the site and register a new user. You will directly be redirected to the dashboard.
+Open the site and register a new user. You will directly be redirected to the dashboard. The very first account is an admin, the following ones are not.
 
 __When using dummy data:__
 

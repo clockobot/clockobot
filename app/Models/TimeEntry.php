@@ -53,6 +53,14 @@ class TimeEntry extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * A time entry can be changed by its owner or by an admin.
+     */
+    public function canBeManagedBy(?User $user): bool
+    {
+        return $user !== null && ($user->is_admin || $this->user_id === $user->id);
+    }
+
     public function calculateDurationInDecimal(): float|int
     {
         // start and end are already Carbon instances from casts

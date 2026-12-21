@@ -37,6 +37,8 @@ class AddUserModalTest extends TestCase
     #[Group('users')]
     public function test_that_it_validates_required_fields(): void
     {
+        $this->createLoggedAdminUser();
+
         Livewire::test(AddUserModal::class)
             ->set('name', '')
             ->set('email', 'not-an-email')
@@ -53,6 +55,8 @@ class AddUserModalTest extends TestCase
     #[Group('users')]
     public function test_that_it_sends_password_reset_link_on_user_creation(): void
     {
+        $this->createLoggedAdminUser();
+
         Password::shouldReceive('sendResetLink')
             ->once()
             ->with(['email' => 'john@example.com'])
@@ -78,6 +82,8 @@ class AddUserModalTest extends TestCase
     #[Group('users')]
     public function test_that_it_handles_failed_password_reset_link(): void
     {
+        $this->createLoggedAdminUser();
+
         Password::shouldReceive('sendResetLink')
             ->once()
             ->with(['email' => 'john@example.com'])

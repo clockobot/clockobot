@@ -41,7 +41,7 @@
 
                     @if(!empty($time_entry->link))
                         <p class="font-light italic mt-5">
-                            {!! '<strong>' . __('timer.link') . '</strong>' . ': <a href="'. $time_entry->link .'" target="_blank" class="hover:text-day-6 dark:hover:text-night-2 underline-offset-2 underline break-all whitespace-normal">' .$time_entry->link . '</a>' !!}
+                            <strong>{{ __('timer.link') }}</strong>: <a href="{{ preg_match('#^https?://#i', $time_entry->link) ? $time_entry->link : '#' }}" target="_blank" rel="noopener noreferrer" class="hover:text-day-6 dark:hover:text-night-2 underline-offset-2 underline break-all whitespace-normal">{{ $time_entry->link }}</a>
                         </p>
                     @endif
                 </div>

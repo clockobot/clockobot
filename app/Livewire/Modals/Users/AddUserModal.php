@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Modals\Users;
 
+use App\Livewire\Concerns\RequiresAdmin;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +12,8 @@ use LivewireUI\Modal\ModalComponent;
 
 class AddUserModal extends ModalComponent
 {
+    use RequiresAdmin;
+
     public $name;
 
     public $email;

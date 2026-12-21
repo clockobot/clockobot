@@ -73,7 +73,8 @@ class EditTimeEntryModal extends ModalComponent
 
     public function mount($id)
     {
-        $this->timeEntry = TimeEntry::find($id);
+        $this->timeEntry = TimeEntry::findOrFail($id);
+        abort_unless($this->timeEntry->canBeManagedBy(Auth::user()), 403);
 
         $this->clients = Client::orderBy('name', 'asc')->get();
         $this->work_types = WorkType::orderBy('title', 'asc')->get();
@@ -102,6 +103,8 @@ class EditTimeEntryModal extends ModalComponent
 
     public function editManualTimeEntry()
     {
+        abort_unless($this->timeEntry->canBeManagedBy(Auth::user()), 403);
+
         $this->validate();
 
         $this->timeEntry->update([
@@ -109,7 +112,6 @@ class EditTimeEntryModal extends ModalComponent
             'end' => Carbon::createFromFormat('Y-m-d H:i', $this->end_date.' '.$this->end_time),
             'client_id' => $this->client_id,
             'project_id' => $this->project_id,
-            'user_id' => Auth::id(),
             'work_type_id' => $this->work_type_id,
             'description' => $this->description,
             'link' => $this->link,
