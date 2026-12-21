@@ -51,7 +51,7 @@
         </div>
         <ul class="border-line border-t">
             @forelse($this->entries as $entry)
-                <li wire:key="entry-{{ $entry->id }}" class="row-line flex flex-wrap items-center gap-x-6 py-2">
+                <li wire:key="entry-{{ $entry->id }}" class="row-line entry-row flex flex-wrap items-center gap-x-6 py-2">
                     <div class="min-w-0 flex-[999_1_260px]">
                         <div class="font-semibold">{{ $entry->description ?: __('timer.no_description') }}</div>
                         <div class="text-muted text-[13.5px]">{{ $entry->user->name }}@unless($entry->billable), {{ __('ui.non_billable') }}@endunless</div>

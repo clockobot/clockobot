@@ -80,6 +80,21 @@ class TimeEntry extends Model
     }
 
     /**
+     * Minutes of a set of entries, in total and split by billable.
+     *
+     * @param  iterable<TimeEntry>  $entries
+     * @return object{total: int, billable: int, free: int}
+     */
+    public static function split(iterable $entries): object
+    {
+        $entries = collect($entries);
+        $total = $entries->sum(fn (TimeEntry $entry) => $entry->minutes());
+        $billable = $entries->where('billable', true)->sum(fn (TimeEntry $entry) => $entry->minutes());
+
+        return (object) ['total' => $total, 'billable' => $billable, 'free' => $total - $billable];
+    }
+
+    /**
      * A time entry can be changed by its owner or by an admin.
      */
     public function canBeManagedBy(?User $user): bool

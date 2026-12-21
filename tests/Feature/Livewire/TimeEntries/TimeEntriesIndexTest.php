@@ -116,6 +116,23 @@ class TimeEntriesIndexTest extends TestCase
     }
 
     #[Group('time_entries')]
+    public function test_totals_follow_the_filters_and_split_billable_hours(): void
+    {
+        $user = $this->createLoggedUser();
+        $this->entryFor($user, ['start' => '2026-03-03 09:00', 'end' => '2026-03-03 10:00', 'billable' => true]);
+        $this->entryFor($user, ['start' => '2026-03-03 11:00', 'end' => '2026-03-03 11:30', 'billable' => false]);
+        $this->entryFor(User::factory()->create(), ['start' => '2026-03-03 09:00', 'end' => '2026-03-03 11:00']);
+
+        $totals = fn (array $filters) => (array) Livewire::test('time-entries.time-entries-index')->set($filters)->totals;
+
+        $this->assertSame(['total' => 90, 'billable' => 60, 'free' => 30], $totals([]));
+        $this->assertSame(['total' => 30, 'billable' => 0, 'free' => 30], $totals(['billable' => '0']));
+        $this->assertSame(['total' => 90, 'billable' => 60, 'free' => 30], $totals(['user_id' => '']));
+
+        Livewire::test('time-entries.time-entries-index')->assertSee('1 h 30')->assertSee('67%');
+    }
+
+    #[Group('time_entries')]
     public function test_users_cannot_list_or_export_the_hours_of_others(): void
     {
         Excel::fake();

@@ -40,23 +40,32 @@
         @endif
     </div>
 
+    @if($this->time_entries->isNotEmpty())
+        <x-ui.totals :totals="$this->totals" />
+    @endif
+
     @forelse($this->time_entries->getCollection()->groupBy(fn ($entry) => $entry->start->toDateString()) as $day => $entries)
+        @php $date = $entries->first()->start; @endphp
         <section wire:key="day-{{ $day }}">
-            <div class="border-ink flex items-baseline justify-between gap-4 border-b pb-1.5">
-                <h2 class="font-semibold">{{ Str::ucfirst($entries->first()->start->isoFormat($entries->first()->start->isCurrentYear() ? 'dddd D MMMM' : 'dddd D MMMM YYYY')) }}</h2>
-                <span class="font-display text-base font-semibold">{{ format_minutes($this->dayTotals[$day] ?? 0) }}</span>
+            <div class="border-ink flex items-baseline justify-between gap-4 border-b pb-2">
+                <h2 class="font-display text-[17px] font-semibold">
+                    {{ $date->isToday() ? __('timer.today') : Str::ucfirst($date->isoFormat('dddd')) }}
+                    <span class="text-muted ml-1 font-sans text-[15px] font-medium">{{ $date->isoFormat($date->isCurrentYear() ? 'D MMMM' : 'D MMMM YYYY') }}</span>
+                </h2>
+                <span class="font-display text-[17px] font-semibold">{{ format_minutes($this->dayTotals[$day] ?? 0) }}</span>
             </div>
             <ul>
                 @foreach($entries as $entry)
-                    <li wire:key="entry-{{ $entry->id }}" class="row-line flex flex-wrap items-center gap-x-6 py-2">
+                    <li wire:key="entry-{{ $entry->id }}" class="row-line entry-row flex flex-wrap items-center gap-x-6 py-2.5">
                         <div class="flex min-w-0 flex-[999_1_300px] items-center gap-3">
+                            <span aria-hidden="true" class="h-9 w-[3px] shrink-0 rounded-full {{ $entry->billable ? 'bg-app' : 'bg-free' }}"></span>
                             @if($user_id === '')<x-ui.avatar :user="$entry->user" />@endif
                             <div class="min-w-0"><x-ui.entry :entry="$entry" /></div>
                         </div>
-                        <div class="flex flex-[1_1_460px] items-center gap-4 max-md:flex-[1_1_100%]">
-                            <span class="min-w-0 flex-1 truncate">{{ $entry->work_type->title }}</span>
-                            <span class="text-muted w-32 whitespace-nowrap max-md:w-auto">{{ __('ui.from_to', ['from' => $entry->start->format('H:i'), 'to' => $entry->end->format('H:i')]) }}</span>
-                            <span class="font-display w-20 text-right text-base font-semibold whitespace-nowrap max-md:w-auto">{{ format_minutes($entry->minutes()) }}</span>
+                        <div class="flex min-w-0 flex-[1_1_460px] items-center gap-4 max-md:flex-[1_1_100%] max-md:pl-[15px]">
+                            <span class="min-w-0 flex-1"><span class="bg-track inline-block max-w-full truncate rounded-md px-2 py-0.5 align-middle text-[13px] font-medium">{{ $entry->work_type->title }}</span></span>
+                            <span class="text-muted w-32 whitespace-nowrap tabular-nums max-md:w-auto">{{ __('ui.from_to', ['from' => $entry->start->format('H:i'), 'to' => $entry->end->format('H:i')]) }}</span>
+                            <span class="font-display w-20 text-right text-base font-semibold whitespace-nowrap tabular-nums max-md:w-auto">{{ format_minutes($entry->minutes()) }}</span>
                             <div class="w-10"><x-ui.entry-menu :entry="$entry" /></div>
                         </div>
                     </li>

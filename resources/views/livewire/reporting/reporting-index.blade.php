@@ -26,11 +26,7 @@
         <x-ui.button variant="text" wire:click="resetData">{{ __('timer.reset') }}</x-ui.button>
     </div>
 
-    <dl class="flex flex-wrap gap-x-16 gap-y-5">
-        @foreach([[$this->totals->total, __('ui.in_total')], [$this->totals->billable, __('ui.billable_plural')], [$this->totals->free, __('ui.non_billable_plural')]] as [$minutes, $label])
-            <div class="flex flex-col-reverse gap-0.5"><dt class="text-muted">{{ $label }}</dt><dd class="font-display text-[26px] leading-tight font-medium tracking-[-.01em] md:text-[32px]">{{ format_minutes($minutes) }}</dd></div>
-        @endforeach
-    </dl>
+    <x-ui.totals :totals="$this->totals" />
 
     <section class="flex flex-col gap-1.5">
         <div class="border-line flex gap-x-[22px] overflow-x-auto border-b">
@@ -45,7 +41,7 @@
         @elseif($group === 'entries')
             <ul>
                 @foreach($this->time_entries as $entry)
-                    <li wire:key="entry-{{ $entry->id }}" class="row-line flex flex-wrap items-center gap-x-6 py-2">
+                    <li wire:key="entry-{{ $entry->id }}" class="row-line entry-row flex flex-wrap items-center gap-x-6 py-2">
                         <div class="flex min-w-0 flex-[999_1_300px] items-center gap-3">
                             @if(Auth::user()->is_admin)<x-ui.avatar :user="$entry->user" />@endif
                             <div class="min-w-0"><x-ui.entry :entry="$entry" /></div>

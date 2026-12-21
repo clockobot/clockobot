@@ -86,6 +86,17 @@ class TimeEntriesIndex extends Component
     }
 
     /**
+     * Totals of every filtered entry, not only the ones on this page.
+     *
+     * @return object{total: int, billable: int, free: int}
+     */
+    #[Computed]
+    public function totals(): object
+    {
+        return TimeEntry::split($this->filtered()->get(['id', 'start', 'end', 'billable']));
+    }
+
+    /**
      * Totals cover whole days, even when a day continues on the next page.
      */
     #[Computed]

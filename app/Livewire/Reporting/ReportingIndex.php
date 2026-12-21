@@ -96,7 +96,7 @@ class ReportingIndex extends Component
     #[Computed]
     public function totals(): object
     {
-        return $this->sum($this->time_entries);
+        return TimeEntry::split($this->time_entries);
     }
 
     #[Computed]
@@ -112,7 +112,7 @@ class ReportingIndex extends Component
                 return (object) [
                     'id' => $model->id,
                     'label' => $model->name ?? $model->title,
-                    ...(array) $this->sum($entries),
+                    ...(array) TimeEntry::split($entries),
                 ];
             })
             ->sortByDesc('total')
@@ -128,14 +128,6 @@ class ReportingIndex extends Component
     public function export()
     {
         return Excel::download(new ReportExport($this->time_entries), 'report.xlsx');
-    }
-
-    private function sum(Collection $entries): object
-    {
-        $total = $entries->sum(fn (TimeEntry $entry) => $entry->minutes());
-        $billable = $entries->where('billable', true)->sum(fn (TimeEntry $entry) => $entry->minutes());
-
-        return (object) ['total' => $total, 'billable' => $billable, 'free' => $total - $billable];
     }
 
     private function date(?string $value): ?Carbon

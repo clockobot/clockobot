@@ -50,7 +50,7 @@
 
             <ul class="border-line border-t">
                 @forelse($finished as $entry)
-                    <li wire:key="entry-{{ $entry->id }}" class="row-line flex flex-wrap items-center gap-x-6 py-[9px]">
+                    <li wire:key="entry-{{ $entry->id }}" class="row-line entry-row flex flex-wrap items-center gap-x-6 py-[9px]">
                         <div class="flex min-w-0 flex-[999_1_260px] items-center gap-3">
                             @if($this->isTeam)<x-ui.avatar :user="$entry->user" />@endif
                             <div class="min-w-0">

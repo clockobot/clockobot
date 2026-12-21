@@ -160,6 +160,21 @@
         @apply border-line border-b;
     }
 
+    /* The shadows stretch the hover past the text, the row itself keeps its place. */
+    .entry-row {
+        transition:
+            background-color 150ms,
+            box-shadow 150ms;
+    }
+    @media (hover: hover) {
+        .entry-row:hover {
+            background-color: var(--c-side);
+            box-shadow:
+                -10px 0 var(--c-side),
+                10px 0 var(--c-side);
+        }
+    }
+
     .tbl {
         @apply w-full border-separate border-spacing-0;
     }
