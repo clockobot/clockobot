@@ -16,6 +16,8 @@ class DeleteUserModalTest extends TestCase
     #[Group('users')]
     public function test_admins_can_delete_a_user(): void
     {
+        $this->createLoggedAdminUser();
+
         $user = User::factory()->create(['is_admin' => true]);
         $user2 = User::factory()->create(['is_admin' => false]);
 
@@ -32,7 +34,8 @@ class DeleteUserModalTest extends TestCase
     #[Group('users')]
     public function test_that_users_cannot_delete_their_own_account(): void
     {
-        $user = $this->createLoggedUser();
+        $user = $this->createLoggedAdminUser();
+        app()->setLocale('en');
 
         Livewire::test(DeleteUserModal::class, [
             'id' => $user->id,

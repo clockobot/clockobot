@@ -1,31 +1,44 @@
-<div>
-    <div class="max-w-4xl mx-auto">
-        <div class="">
-            <div class="p-6 text-day-7 dark:text-night-1 lg:grid lg:grid-cols-6 lg:gap-x-10">
-                <div class="lg:col-span-2 bg-day-1 dark:bg-night-6 flex items-center justify-center rounded shadow mb-4 lg:mb-0">
-                    @livewire('utils.avatar-upload', ['user' => $user])
-                </div>
+<form wire:submit="save" class="contents">
+    <x-ui.heading :title="__('timer.settings')">
+        <x-ui.button type="submit" variant="main" wire:loading.attr="disabled" wire:target="save">{{ __('timer.save') }}</x-ui.button>
+    </x-ui.heading>
 
-                <div class="md:col-span-4">
-                    <x-forms.inputs.field name="name" wire:model="name" wire:keydown.enter="save" label="{{ __('timer.username') }}" />
-                    <x-forms.inputs.field type="email" name="email" wire:model="email" wire:keydown.enter="save" label="{{ __('timer.email') }}" />
+    @php $section = 'border-line flex flex-wrap gap-x-12 gap-y-4 border-t pt-6'; $side = 'max-w-[280px] flex-[1_1_200px]'; $main = 'flex max-w-[460px] flex-[2_1_320px] flex-col gap-4'; @endphp
 
-                    <x-forms.inputs.field wire:model="locale" name="locale" type="select" label="{{ __('timer.language') }}">
-                        <x-slot name="options">
-                            <option value=""> -- {{ __('timer.choose') }} -- </option>
-                            <option value="en">{{ __('timer.english') }}</option>
-                            <option value="fr">{{ __('timer.french') }}</option>
-                            <option value="de">{{ __('timer.german') }}</option>
-                            <option value="es">{{ __('timer.spanish') }}</option>
-
-                        </x-slot>
-                    </x-forms.inputs.field>
-                </div>
-
-                <div class="col-span-6 mt-5 flex justify-end">
-                    <x-buttons.primary wire:click="save">{{ __('timer.save') }}</x-buttons.primary>
-                </div>
-            </div>
+    <section class="{{ $section }}">
+        <div class="{{ $side }}"><h2 class="font-display text-[17px] font-semibold">{{ __('ui.you') }}</h2><p class="text-muted text-[13.5px]">{{ __('ui.you_intro') }}</p></div>
+        <div class="{{ $main }}">
+            @livewire('utils.avatar-upload', ['user' => $user])
+            <x-ui.field name="name" :label="__('timer.name')" wire:model="name" autocomplete="name" />
+            <x-ui.field name="email" type="email" :label="__('timer.email')" wire:model="email" autocomplete="email" />
         </div>
-    </div>
-</div>
+    </section>
+
+    <section class="{{ $section }}">
+        <div class="{{ $side }}"><h2 class="font-display text-[17px] font-semibold">{{ __('ui.interface') }}</h2><p class="text-muted text-[13.5px]">{{ __('ui.interface_intro') }}</p></div>
+        <div class="{{ $main }}">
+            <x-ui.field name="locale" type="select" :label="__('timer.language')" wire:model="locale">
+                <option value="en">{{ __('timer.english') }}</option>
+                <option value="fr">{{ __('timer.french') }}</option>
+                <option value="de">{{ __('timer.german') }}</option>
+                <option value="es">{{ __('timer.spanish') }}</option>
+            </x-ui.field>
+            <fieldset x-data class="flex gap-2.5">
+                <legend class="sr-only">{{ __('ui.theme') }}</legend>
+                @foreach(['light' => __('ui.light'), 'dark' => __('ui.dark')] as $value => $label)
+                    <label class="flex min-h-11 flex-1 cursor-pointer items-center gap-2.5 rounded-[9px] border px-3.5" :class="$store.theme.value === '{{ $value }}' ? 'border-app-deep ring-app-deep ring-[.5px]' : 'border-field'">
+                        <input type="radio" name="theme" value="{{ $value }}" :checked="$store.theme.value === '{{ $value }}'" x-on:change="$store.theme.set('{{ $value }}')" class="accent-app-deep size-[17px]">{{ $label }}
+                    </label>
+                @endforeach
+            </fieldset>
+        </div>
+    </section>
+
+    <section class="{{ $section }}">
+        <div class="{{ $side }}"><h2 class="font-display text-[17px] font-semibold">{{ __('timer.password') }}</h2><p class="text-muted text-[13.5px]">{{ __('ui.password_intro') }}</p></div>
+        <div class="{{ $main }}">
+            <x-ui.field name="current_password" type="password" :label="__('ui.current_password')" wire:model="current_password" autocomplete="current-password" />
+            <x-ui.field name="password" type="password" :label="__('ui.new_password')" :hint="__('ui.password_hint')" wire:model="password" autocomplete="new-password" />
+        </div>
+    </section>
+</form>

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -67,5 +67,22 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_unknown_addresses_get_the_same_answer(): void
+    {
+        Notification::fake();
+
+        $this->post('/forgot-password', ['email' => 'nobody@example.com'])->assertSessionHasNoErrors()->assertSessionHas('status', __('passwords.sent'));
+        Notification::assertNothingSent();
+    }
+
+    public function test_the_email_is_written_in_the_language_of_the_user(): void
+    {
+        $user = User::factory()->create(['locale' => 'fr']);
+        $this->assertSame('fr', $user->preferredLocale());
+
+        app()->setLocale('fr');
+        $this->assertStringContainsString('/reset-password/abc', (new ResetPassword('abc'))->toMail($user)->render());
     }
 }

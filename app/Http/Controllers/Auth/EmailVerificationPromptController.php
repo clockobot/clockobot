@@ -15,10 +15,8 @@ class EmailVerificationPromptController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse|View
     {
-        return view('auth.verify-email');
-        // Enable this if you want to use "hasVerifiedEmail redirects"
-        // return $request->user()->hasVerifiedEmail()
-        //             ? redirect()->intended(AppServiceProvider::HOME)
-        //             : view('auth.verify-email');
+        return ! config('app.verify_email') || $request->user()->hasVerifiedEmail()
+            ? redirect()->intended(AppServiceProvider::HOME)
+            : view('auth.verify-email');
     }
 }

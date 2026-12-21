@@ -21,11 +21,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     // custom
@@ -40,7 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
 });
 
-Route::middleware(['admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('users', UsersController::class)->name('users.index');
 });
 
@@ -52,6 +50,6 @@ Route::get('storage/exports/{filename}', function ($filename) {
     } else {
         abort(404); // File not found
     }
-})->where('filename', '.+');
+})->where('filename', '[A-Za-z0-9_\-]+\.xlsx')->middleware('signed')->name('exports.download');
 
 require __DIR__.'/auth.php';

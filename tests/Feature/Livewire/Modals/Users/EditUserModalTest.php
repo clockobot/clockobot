@@ -16,6 +16,8 @@ class EditUserModalTest extends TestCase
     #[Group('users')]
     public function test_that_admins_can_edit_a_user(): void
     {
+        $this->createLoggedAdminUser();
+
         $client = User::factory()->create(['name' => 'client 1']);
 
         Livewire::test(EditUserModal::class, [

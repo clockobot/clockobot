@@ -1,57 +1,37 @@
-<div>
-    <div class="page-layout">
-        <div class="page-wrapper">
-            <x-pages.header page_title="{{ __('timer.work_types') }}" page_intro="{{ __('timer.work_types_intro') }}">
-                <x-slot:page_actions>
-                    <x-pages.add-item
-                        inputId="title"
-                        inputName="title"
-                        placeholder="{{ __('timer.work_type_title') }}"
-                        enterAction="addWorkType"
-                        model="work_type_title"
-                        buttonAction="addWorkType"
-                        buttonText="{{ __('timer.add') }}"
-                    />
+<div class="flex max-w-[640px] flex-col gap-[18px]">
+    <x-ui.heading :title="__('timer.work_types')" />
 
-                    <x-pages.search-item
-                        inputId="query"
-                        inputName="query"
-                        placeholder="{{ __('timer.search_work_type') }}"
-                        enterAction="search"
-                        changeAction="search"
-                        model="query"
-                    />
-                </x-slot>
-            </x-pages.header>
+    <form wire:submit="addWorkType" class="flex items-start gap-2.5">
+        <div class="min-w-0 flex-1"><x-ui.field name="work_type_title" :label="__('ui.new_type')" wire:model="work_type_title" maxlength="120" :placeholder="__('ui.new_type_example')" /></div>
+        <x-ui.button type="submit" variant="main" class="mt-[27px] !min-h-[42px]">{{ __('timer.add') }}</x-ui.button>
+    </form>
 
-            @error('work_type_title') <p class="mt-1 text-sm text-center text-red-400 italic">{{ $message }}</p> @enderror
+    @if($this->work_types->total() > 10 || $query !== '')
+        <div class="flex"><x-ui.search :label="__('timer.search_work_type')" /></div>
+    @endif
 
-            <x-tables.table>
-                <x-slot:headers>
-                    <x-tables.th first>{{ __('timer.title') }}</x-tables.th>
-                    <x-tables.th last></x-tables.th>
-                </x-slot:headers>
+    <ul>
+        @forelse($this->work_types as $type)
+            <li wire:key="type-{{ $type->id }}" class="row-line flex min-h-[52px] items-center justify-between gap-3">
+                @if($editing === $type->id)
+                    <form wire:submit="save" x-on:keydown.escape="$wire.set('editing', null)" class="flex w-full flex-wrap items-center gap-2 py-1.5">
+                        <input type="text" wire:model="title" x-init="$el.focus(); $el.select()" maxlength="120" aria-label="{{ __('timer.title') }}" class="input h-10 min-w-0 flex-1 {{ $errors->has('title') ? 'border-warn' : '' }}">
+                        <x-ui.button type="submit" variant="dark">{{ __('timer.save') }}</x-ui.button>
+                        <x-ui.button variant="text" wire:click="$set('editing', null)">{{ __('timer.cancel') }}</x-ui.button>
+                        @error('title')<p class="text-warn w-full text-[13px] font-medium">{{ $message }}</p>@enderror
+                    </form>
+                @else
+                    <span class="min-w-0 truncate">{{ $type->title }}</span>
+                    <x-ui.menu :label="__('ui.actions_for', ['name' => $type->title])">
+                        <x-ui.menu-item icon="edit" wire:click="edit({{ $type->id }})">{{ __('ui.rename') }}</x-ui.menu-item>
+                        <x-ui.menu-item icon="trash" danger x-on:click="Livewire.dispatch('openModal', { component: 'modals.work-types.delete-work-type-modal', arguments: { id: {{ $type->id }} } })">{{ __('timer.delete') }}</x-ui.menu-item>
+                    </x-ui.menu>
+                @endif
+            </li>
+        @empty
+            <li class="text-muted py-5">{{ $query !== '' ? __('ui.try_other_filters') : __('ui.setup_type') }}</li>
+        @endforelse
+    </ul>
 
-                <x-slot:body>
-                    @forelse($this->work_types() as $work_type)
-                        <x-tables.tr>
-                            <x-tables.td first>{{ $work_type->title }}</x-tables.td>
-
-                            <x-tables.td last>
-                                <x-buttons.icons.edit wire:key="{{ 'edit-' . $work_type->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.work-types.edit-work_type-modal', arguments: {id: {{ $work_type->id }} } })"></x-buttons.icons.edit>
-                                <x-buttons.icons.delete wire:key="{{ 'delete-' . $work_type->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.work-types.delete-work_type-modal', arguments: {id: {{$work_type->id}} } })"></x-buttons.icons.delete>
-                            </x-tables.td>
-                        </x-tables.tr>
-                    @empty
-                        {{-- div needed so "forelse" works correctly--}}
-                        <div>
-                            <x-tables.no-results />
-                        </div>
-                    @endforelse
-                </x-slot:body>
-            </x-tables.table>
-
-            {{ $this->work_types()->links() }}
-        </div>
-    </div>
+    {{ $this->work_types->links() }}
 </div>

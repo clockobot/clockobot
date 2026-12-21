@@ -49,8 +49,8 @@ class UserControllerTest extends TestCase
         $response = $this->post('/api/register', [
             'name' => 'John Doe',
             'email' => 'test@example.com',
-            'password' => 'secret',
-            'c_password' => 'secret',
+            'password' => 'long-secret',
+            'c_password' => 'long-secret',
         ]);
 
         $response->assertStatus(200);

@@ -3,7 +3,10 @@
 namespace Tests\Feature\Livewire\Modals\Users;
 
 use App\Livewire\Modals\Users\AddUserModal;
+use App\Models\User;
+use App\Notifications\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Group;
@@ -14,8 +17,10 @@ class AddUserModalTest extends TestCase
     use RefreshDatabase;
 
     #[Group('users')]
-    public function it_can_add_a_new_user(): void
+    public function test_it_can_add_a_new_user(): void
     {
+        $this->createLoggedAdminUser();
+
         Livewire::test(AddUserModal::class)
             ->set('name', 'John Doe')
             ->set('email', 'john@example.com')
@@ -37,6 +42,8 @@ class AddUserModalTest extends TestCase
     #[Group('users')]
     public function test_that_it_validates_required_fields(): void
     {
+        $this->createLoggedAdminUser();
+
         Livewire::test(AddUserModal::class)
             ->set('name', '')
             ->set('email', 'not-an-email')
@@ -51,12 +58,11 @@ class AddUserModalTest extends TestCase
     }
 
     #[Group('users')]
-    public function test_that_it_sends_password_reset_link_on_user_creation(): void
+    public function test_that_it_sends_an_invitation_on_user_creation(): void
     {
-        Password::shouldReceive('sendResetLink')
-            ->once()
-            ->with(['email' => 'john@example.com'])
-            ->andReturn(Password::RESET_LINK_SENT);
+        $this->createLoggedAdminUser();
+
+        Notification::fake();
 
         Livewire::test(AddUserModal::class)
             ->set('name', 'John Doe')
@@ -73,14 +79,16 @@ class AddUserModalTest extends TestCase
             'email' => 'john@example.com',
             'is_admin' => false,
         ]);
+        Notification::assertSentTo(User::where('email', 'john@example.com')->first(), Invitation::class);
     }
 
     #[Group('users')]
-    public function test_that_it_handles_failed_password_reset_link(): void
+    public function test_that_it_handles_an_invitation_that_cannot_be_sent(): void
     {
-        Password::shouldReceive('sendResetLink')
+        $this->createLoggedAdminUser();
+
+        Password::shouldReceive('broker->sendResetLink')
             ->once()
-            ->with(['email' => 'john@example.com'])
             ->andReturn(Password::INVALID_USER);
 
         Livewire::test(AddUserModal::class)

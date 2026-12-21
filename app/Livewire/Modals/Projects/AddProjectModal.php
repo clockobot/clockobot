@@ -56,8 +56,8 @@ class AddProjectModal extends ModalComponent
             'title' => $this->title,
             'client_id' => $this->client_id,
             'description' => $this->description,
-            'deadline' => $this->deadline,
-            'hour_estimate' => $this->hour_estimate,
+            'deadline' => $this->deadline ?: null,
+            'hour_estimate' => $this->hour_estimate ?: null,
         ]);
 
         $project->save();

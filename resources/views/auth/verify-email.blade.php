@@ -1,32 +1,19 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('timer.verification_message') }}
-{{--        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}--}}
-    </div>
+    <h1 class="font-display text-[27px] leading-tight font-semibold">{{ __('ui.verify_title') }}</h1>
+    <p class="text-muted text-pretty">{{ __('ui.verify_intro', ['email' => Auth::user()->email]) }}</p>
+    <p class="text-muted">{{ __('ui.check_spam') }}</p>
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
-    @endif
-
-    <div class="mt-4 flex items-center justify-between">
+    @if(session('status') === 'verification-link-sent')
+        <p role="status" class="bg-soft text-link flex min-h-11 items-center justify-center gap-2 rounded-[9px] text-sm font-semibold"><x-ui.icon name="check" />{{ __('ui.link_resent') }}</p>
+    @else
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-auth.primary-button>
-                    {{ __('timer.resend_verification') }}
-                </x-auth.primary-button>
-            </div>
+            <x-ui.button type="submit" class="!min-h-11 w-full">{{ __('timer.resend_verification') }}</x-ui.button>
         </form>
+    @endif
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('timer.logout') }}
-            </button>
-        </form>
-    </div>
+    <form method="POST" action="{{ route('logout') }}" class="text-muted text-sm">
+        @csrf
+        {{ __('ui.wrong_address') }} <button type="submit" class="text-link font-semibold hover:underline">{{ __('timer.logout') }}</button>
+    </form>
 </x-guest-layout>

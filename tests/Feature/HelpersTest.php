@@ -45,4 +45,10 @@ class HelpersTest extends TestCase
 
         Excel::assertDownloaded('report.xlsx');
     }
+
+    #[Group('helpers')]
+    public function test_format_minutes(): void
+    {
+        $this->assertSame(['0 h 00', '1 h 14', '26 h 05'], array_map(format_minutes(...), [0, 74.8, 1565]));
+    }
 }
