@@ -16,12 +16,13 @@ class ClientsIndexTest extends TestCase
     #[Group('clients')]
     public function test_clients_index_component(): void
     {
-        Client::factory()->create();
+        $client = Client::factory()->create();
 
         Livewire::test(ClientsIndex::class)
             ->assertHasNoErrors()
             ->assertSet('query', '')
-            ->assertSet('clients', Client::orderBy('name', 'asc')->paginate(15));
+            ->assertSee($client->name)
+            ->assertCount('clients', 1);
     }
 
     #[Group('clients')]

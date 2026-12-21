@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -20,10 +21,10 @@ class ProjectsController extends Controller
         return view('projects.show', ['project' => $project]);
     }
 
-    public function export($id): binaryFileResponse
+    public function export($id): BinaryFileResponse
     {
         $project = Project::findOrFail($id);
 
-        return export_time_entries($project->time_entries);
+        return export_time_entries($project->time_entries()->finished()->visibleTo(Auth::user())->get());
     }
 }

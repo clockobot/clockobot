@@ -7,11 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Clockobot is a time tracking application for freelancers built on Laravel 11 using the TALL stack (Tailwind CSS, Alpine.js, Laravel, Livewire). It allows users to track time against estimates, create billable/non-billable entries, and generate customized reports.
 
 **Tech Stack:**
-- Laravel 11 (PHP 8.2+)
+- Laravel 11 (PHP 8.3+)
 - Livewire 3 for reactive components
-- Tailwind CSS for styling
-- Alpine.js for frontend interactivity
-- Filament Notifications for toast messages
+- Tailwind CSS 4 for styling (no config file, everything is in `resources/css/app.css`)
+- Alpine.js for frontend interactivity (bundled with Livewire, never import it)
+- `x-ui.toasts` for toast messages, through `$this->dispatch('notify', [...])`
 - wire-elements/modal for modal management
 - Maatwebsite/Excel for report exports
 - Laravel Sanctum for API authentication
@@ -68,7 +68,7 @@ npm run dev    # Development build with hot reload
 - `WorkType` - Categories for time entries (e.g., development, design)
 
 **Important Relationships:**
-- TimeEntry uses `hasOne` relationships (not `belongsTo`) for client, project, work_type, and user
+- `TimeEntry::finished()` and `TimeEntry::visibleTo($user)` go on every query that lists or totals hours: only admins see the hours of others
 - Projects calculate `hours_consumption` as a percentage of hour_estimate
 - TimeEntry has methods `calculateDurationInDecimal()` and `calculateDurationInHours()`
 
@@ -87,7 +87,8 @@ npm run dev    # Development build with hot reload
 **Views:**
 - Blade views in `resources/views/`
 - Livewire component views in `resources/views/livewire/`
-- Components in `resources/views/components/`
+- Components in `resources/views/components/ui/`, used as `<x-ui.button>`
+- Colours are roles (`bg-app`, `text-muted`, `border-line`...) defined as CSS variables, dark mode is handled there
 
 **Middleware:**
 - `AdminMiddleware` - Restricts routes to users with `is_admin = true`
@@ -111,11 +112,12 @@ Key endpoints:
 ### Configuration
 
 **Environment Variables:**
+- `APP_VERIFY_EMAIL` - Asks users to confirm their email address, off by default (`config('app.verify_email')`)
 - `APP_ALLOW_REGISTER` - Controls user registration (access via `config('app.allow_registration')`)
 - Standard Laravel config for database, mail, cache, queue
 
 **Mail Setup Required:**
-- User registration sends password reset emails
+- Users added by an admin get an invitation, valid for 7 days (`invitations` password broker)
 - Configure MAIL_* variables before adding users
 
 ## Key Patterns
@@ -131,11 +133,15 @@ Modals are Livewire components in `app/Livewire/Modals/`:
 - AddModal - Creates new records
 - EditModal - Updates existing records
 - DeleteModal - Deletes records
+- The three time entry modals share the `HasTimeEntryForm` trait and one view
+- Time entries have no delete modal: `Utils\TimeEntryActions` deletes right away and offers to undo
 
 ### Timer System
 `TimerTrigger` component manages active time entries:
 - Creates TimeEntry with only `start` time (end is null)
-- Listens for events: `startAutoTimer`, `refreshTimeTrigger`, `timerStopped`
+- Listens for events: `startAutoTimer`, `refreshTimeTrigger`, `timeEntriesUpdated`
+- Stops right away, unless the project or the task is missing or it ran for more than 9 hours
+- `timeEntriesUpdated` is the one event to dispatch whenever an entry changes
 - Disables timer if no clients, projects, or work types exist
 
 ### Admin-Only Routes

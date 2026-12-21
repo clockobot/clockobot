@@ -3,6 +3,7 @@
 namespace App\Livewire\Modals\Users;
 
 use App\Livewire\Concerns\RequiresAdmin;
+use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use LivewireUI\Modal\ModalComponent;
@@ -15,7 +16,7 @@ class DeleteUserModal extends ModalComponent
 
     public function mount($id)
     {
-        $this->user_to_delete = User::find($id);
+        $this->user_to_delete = User::findOrFail($id);
     }
 
     public function confirmDelete()
@@ -36,6 +37,8 @@ class DeleteUserModal extends ModalComponent
 
     public function render()
     {
-        return view('livewire.modals.users.delete-user-modal');
+        return view('livewire.modals.users.delete-user-modal', [
+            'time' => format_minutes(TimeEntry::where('user_id', $this->user_to_delete->id)->whereNotNull('end')->get(['start', 'end'])->sum(fn (TimeEntry $entry) => $entry->minutes())),
+        ]);
     }
 }

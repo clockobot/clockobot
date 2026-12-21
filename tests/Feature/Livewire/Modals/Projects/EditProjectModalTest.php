@@ -35,7 +35,7 @@ class EditProjectModalTest extends TestCase
             ->assertSet('title', $project->title)
             ->assertSet('client_id', $project->client_id)
             ->assertSet('description', $project->description)
-            ->assertSet('deadline', $project->deadline)
+            ->assertSet('deadline', '2023-10-10')
             ->assertSet('hour_estimate', $project->hour_estimate)
             ->assertHasNoErrors();
     }

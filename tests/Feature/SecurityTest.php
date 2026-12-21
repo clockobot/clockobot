@@ -2,16 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Modals\TimeEntries\DeleteTimeEntryModal;
 use App\Livewire\Modals\TimeEntries\EditTimeEntryModal;
 use App\Livewire\Modals\Users\AddUserModal;
 use App\Livewire\Modals\Users\DeleteUserModal;
 use App\Livewire\Modals\Users\EditUserModal;
-use App\Models\Client;
-use App\Models\Project;
-use App\Models\TimeEntry;
+use App\Livewire\Utils\TimeEntryActions;
 use App\Models\User;
-use App\Models\WorkType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -22,20 +18,6 @@ use Tests\TestCase;
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;
-
-    private function entryFor(User $user, array $attributes = []): TimeEntry
-    {
-        $client = Client::factory()->create();
-
-        return TimeEntry::create(array_merge([
-            'user_id' => $user->id,
-            'client_id' => $client->id,
-            'project_id' => Project::factory()->create(['client_id' => $client->id])->id,
-            'work_type_id' => WorkType::factory()->create()->id,
-            'start' => now()->subHours(2),
-            'end' => now(),
-        ], $attributes));
-    }
 
     public function test_api_registration_cannot_create_an_admin(): void
     {
@@ -99,7 +81,7 @@ class SecurityTest extends TestCase
         $this->createLoggedUser();
 
         Livewire::test(EditTimeEntryModal::class, ['id' => $entry->id])->assertForbidden();
-        Livewire::test(DeleteTimeEntryModal::class, ['id' => $entry->id])->assertForbidden();
+        Livewire::test(TimeEntryActions::class)->call('delete', $entry->id)->assertForbidden();
         $this->postJson("/api/time-entries/{$entry->id}/update", [])->assertForbidden();
         $this->postJson("/api/time-entries/{$entry->id}/delete")->assertForbidden();
 
@@ -114,7 +96,7 @@ class SecurityTest extends TestCase
 
         Livewire::test(EditTimeEntryModal::class, ['id' => $entry->id])
             ->set('description', 'Checked')
-            ->call('editManualTimeEntry')
+            ->call('save')
             ->assertHasNoErrors();
 
         $this->assertSame($owner->id, $entry->fresh()->user_id);

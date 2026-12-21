@@ -15,7 +15,7 @@ class RoutingTest extends TestCase
     {
         // unprotected routes
         $response = $this->get('/');
-        $response->assertStatus(200);
+        $response->assertRedirect('/dashboard');
 
         $response = $this->get('/register');
         $response->assertStatus(200);

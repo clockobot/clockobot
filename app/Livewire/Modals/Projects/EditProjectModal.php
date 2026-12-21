@@ -48,11 +48,11 @@ class EditProjectModal extends ModalComponent
     public function mount($id)
     {
         $this->clients = Client::orderBy('name', 'asc')->get();
-        $this->project_to_edit = Project::find($id);
+        $this->project_to_edit = Project::findOrFail($id);
         $this->title = $this->project_to_edit->title;
         $this->client_id = $this->project_to_edit->client_id;
         $this->description = $this->project_to_edit->description;
-        $this->deadline = $this->project_to_edit->deadline;
+        $this->deadline = $this->project_to_edit->deadline?->toDateString();
         $this->hour_estimate = $this->project_to_edit->hour_estimate;
     }
 
@@ -64,8 +64,8 @@ class EditProjectModal extends ModalComponent
             'title' => $this->title,
             'client_id' => $this->client_id,
             'description' => $this->description,
-            'deadline' => $this->deadline,
-            'hour_estimate' => $this->hour_estimate,
+            'deadline' => $this->deadline ?: null,
+            'hour_estimate' => $this->hour_estimate ?: null,
         ]);
 
         $this->dispatch('refreshProjectsList');

@@ -3,108 +3,47 @@
 namespace Tests\Feature\Livewire\Modals\TimeEntries;
 
 use App\Livewire\Modals\TimeEntries\StopTimeModal;
-use App\Models\Client;
-use App\Models\Project;
-use App\Models\TimeEntry;
-use App\Models\WorkType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('time_entries')]
 class StopTimeModalTest extends TestCase
 {
     use RefreshDatabase;
 
-    #[Group('time_entries')]
-    public function test_users_can_open_the_stop_time_entry_modal(): void
+    public function test_the_running_entry_can_be_completed_and_stopped(): void
     {
-        $user = $this->createLoggedUser();
-
-        $client = Client::factory()->create();
-        Project::factory()->create(['client_id' => $client->id]);
-        WorkType::factory()->create();
-
-        TimeEntry::factory()->create([
-            'user_id' => $user->id,
-            'end' => null,
-        ]);
+        $this->travelTo('2026-03-11 18:20:00');
+        $entry = $this->entryFor($this->createLoggedUser(), ['start' => now()->subHours(10), 'end' => null]);
 
         Livewire::test(StopTimeModal::class)
-            ->assertHasNoErrors();
+            ->assertSet('start_time', '08:20')
+            ->assertSet('end_time', '18:20')
+            ->set('end_time', '12:00')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDispatched('timeEntriesUpdated')
+            ->assertDispatched('notify');
 
-        $this->assertEquals(StopTimeModal::modalMaxWidth(), '5xl');
-        $this->assertEquals(StopTimeModal::closeModalOnEscape(), true);
+        $this->assertSame('2026-03-11 12:00', $entry->fresh()->end->format('Y-m-d H:i'));
     }
 
-    #[Group('time_entries')]
-    public function test_users_cannot_open_the_stop_time_entry_modal_if_no_ongoing_time_entry(): void
+    public function test_the_running_entry_can_be_dropped(): void
+    {
+        $entry = $this->entryFor($this->createLoggedUser(), ['end' => null]);
+
+        Livewire::test(StopTimeModal::class)->call('delete')->assertDispatched('deleteTimeEntry', id: $entry->id);
+    }
+
+    public function test_it_closes_when_the_timer_was_stopped_elsewhere(): void
     {
         $this->createLoggedUser();
 
-        $client = Client::factory()->create();
-        Project::factory()->create(['client_id' => $client->id]);
-        WorkType::factory()->create();
-
         Livewire::test(StopTimeModal::class)
-            ->assertHasNoErrors()
-            ->assertStatus(200); // because of redirect back to referer
-    }
-
-    #[Group('time_entries')]
-    public function test_users_can_open_the_stop_time_entry_modal_and_update_ongoing_entry(): void
-    {
-        $user = $this->createLoggedUser();
-
-        $client = Client::factory()->create();
-        $project = Project::factory()->create(['client_id' => $client->id]);
-        $work_type = WorkType::factory()->create();
-
-        TimeEntry::factory()->create([
-            'client_id' => $client->id,
-            'project_id' => $project->id,
-            'work_type_id' => $work_type->id,
-            'user_id' => $user->id,
-            'end' => null,
-            'start' => now()->subHour()->format('Y-m-d H:i'),
-        ]);
-
-        Livewire::test(StopTimeModal::class)
-            ->set('end_date', now()->format('Y-m-d'))
-            ->set('end_time', now()->format('H:i'))
-            ->call('addTimeEntry')
-            ->assertDispatched('refreshTimeTrigger')
-            ->assertDispatched('refreshTimeEntriesList')
-            ->assertDispatched('refreshLastFiveEntriesOnDashboard')
-            ->assertDispatched('refreshTimeEntriesOnReportingIndex')
-            ->assertDispatched('refreshProjectTimeEntries')
-            ->assertHasNoErrors()
-            ->assertStatus(200);
-    }
-
-    #[Group('time_entries')]
-    public function test_users_can_open_the_stop_time_entry_modal_and_delete_ongoing_entry(): void
-    {
-        $user = $this->createLoggedUser();
-
-        $client = Client::factory()->create();
-        $project = Project::factory()->create(['client_id' => $client->id]);
-        $work_type = WorkType::factory()->create();
-
-        TimeEntry::factory()->create([
-            'client_id' => $client->id,
-            'project_id' => $project->id,
-            'work_type_id' => $work_type->id,
-            'user_id' => $user->id,
-            'end' => null,
-            'start' => now()->subHour()->format('Y-m-d H:i'),
-        ]);
-
-        Livewire::test(StopTimeModal::class)
-            ->call('deleteTimeEntry')
-            ->assertHasNoErrors()
-            ->assertStatus(200);
-
-        $this->assertCount(0, TimeEntry::get());
+            ->assertOk()
+            ->assertDispatched('timeEntriesUpdated')
+            ->assertDispatched('closeModal');
     }
 }

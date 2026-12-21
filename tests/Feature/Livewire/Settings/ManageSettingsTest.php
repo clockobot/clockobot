@@ -5,6 +5,7 @@ namespace Tests\Feature\Livewire\Settings;
 use App\Livewire\Settings\ManageSettings;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -49,5 +50,39 @@ class ManageSettingsTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertTrue($user->fresh()->locale === 'fr');
+    }
+
+    #[Group('settings')]
+    public function test_users_can_change_their_password_and_stay_logged_in(): void
+    {
+        $user = $this->createLoggedUser();
+
+        Livewire::test(ManageSettings::class)
+            ->set('password', 'brand-new-password')
+            ->call('save')
+            ->assertHasErrors('current_password')
+            ->set('current_password', 'wrong')
+            ->call('save')
+            ->assertHasErrors('current_password')
+            ->set('current_password', 'password')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('password', '');
+
+        $this->assertTrue(Hash::check('brand-new-password', $user->fresh()->password));
+        $this->get('/settings')->assertOk();
+    }
+
+    #[Group('settings')]
+    public function test_a_new_address_is_unique_and_confirmed_again_when_asked(): void
+    {
+        $user = $this->createLoggedUser();
+        User::factory()->create(['email' => 'taken@example.com']);
+
+        $test = Livewire::test(ManageSettings::class)->set('email', 'taken@example.com')->call('save')->assertHasErrors('email');
+
+        config(['app.verify_email' => true]);
+        $test->set('email', 'free@example.com')->call('save')->assertHasNoErrors();
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 }

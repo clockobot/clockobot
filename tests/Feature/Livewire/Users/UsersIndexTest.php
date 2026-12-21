@@ -16,6 +16,7 @@ class UsersIndexTest extends TestCase
     #[Group('users')]
     public function test_users_index_component(): void
     {
+        $this->createLoggedAdminUser();
         User::factory(20)->create();
 
         Livewire::test(UsersIndex::class)
@@ -29,6 +30,7 @@ class UsersIndexTest extends TestCase
     #[Group('users')]
     public function test_users_can_search_users_on_index_component(): void
     {
+        $this->createLoggedAdminUser();
         User::factory()->create(['name' => 'User 1']);
         User::factory()->create(['name' => 'User 2']);
         User::factory()->create(['name' => 'User 3']);

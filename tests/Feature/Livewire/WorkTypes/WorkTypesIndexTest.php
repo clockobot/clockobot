@@ -43,7 +43,7 @@ class WorkTypesIndexTest extends TestCase
         // Is enough to test #[Computed] values
         Livewire::test(WorkTypesIndex::class)
             ->set('query', 'titre')
-            ->call('search')
+            ->assertCount('work_types', 1)
             ->assertHasNoErrors();
     }
 
@@ -61,7 +61,29 @@ class WorkTypesIndexTest extends TestCase
             ->set('work_type_title', 'titre')
             ->call('addWorkType')
             ->assertHasNoErrors()
-            ->assertDispatched('$refresh')
+            ->assertDispatched('refreshTimeTrigger')
             ->assertDispatched('notify');
+    }
+
+    #[Group('work_types')]
+    public function test_a_task_is_renamed_in_place(): void
+    {
+        $this->createLoggedUser();
+        $workType = WorkType::factory()->create(['title' => 'Desing']);
+
+        Livewire::test(WorkTypesIndex::class)
+            ->call('edit', $workType->id)
+            ->assertSet('title', 'Desing')
+            ->set('title', '')
+            ->call('save')
+            ->assertHasErrors('title')
+            ->set('title', 'Design')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('editing', null)
+            ->dispatch('refreshWorkTypesList')
+            ->assertSee('Design');
+
+        $this->assertSame('Design', $workType->fresh()->title);
     }
 }

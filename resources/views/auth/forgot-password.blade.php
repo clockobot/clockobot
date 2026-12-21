@@ -1,25 +1,18 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-day-7 dark:text-night-1">
-        {{ __('timer.forgotten_password') }}
-    </div>
+    @if(session('email'))
+        <h1 class="font-display text-[27px] font-semibold">{{ __('ui.check_emails') }}</h1>
+        <p class="text-muted text-pretty">{{ __('ui.reset_sent', ['email' => session('email'), 'minutes' => config('auth.passwords.users.expire')]) }}</p>
+        <p class="text-muted">{{ __('ui.check_spam') }}</p>
+    @else
+        <h1 class="font-display text-[27px] font-semibold">{{ __('ui.forgotten_title') }}</h1>
+        <p class="text-muted text-pretty">{{ __('ui.forgotten_intro') }}</p>
 
-    <!-- Session Status -->
-    <x-auth.auth-session-status class="mb-4" :status="session('status')" />
+        <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-[18px]">
+            @csrf
+            <x-ui.field name="email" type="email" :label="__('timer.email')" :value="old('email')" required autofocus autocomplete="username" />
+            <x-ui.button type="submit" variant="main" class="!min-h-11 w-full">{{ __('ui.send_link') }}</x-ui.button>
+        </form>
+    @endif
 
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-auth.input-label for="email" :value="__('timer.email')" class="text-day-7 dark:text-night-1" />
-            <x-auth.text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-auth.input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-auth.primary-button>
-                {{ __('timer.send_link') }}
-            </x-auth.primary-button>
-        </div>
-    </form>
+    <p class="text-sm"><a href="{{ route('login') }}" class="text-link font-semibold hover:underline">{{ __('ui.back_to_login') }}</a></p>
 </x-guest-layout>

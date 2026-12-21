@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\TimeEntry;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -13,9 +14,9 @@ class TimeEntryController extends Controller
     /**
      * List all time entries with necessary conditions.
      */
-    public function list(): \Illuminate\Http\JsonResponse
+    public function list(): JsonResponse
     {
-        $time_entries = TimeEntry::with(['client', 'project', 'work_type', 'user'])
+        $time_entries = TimeEntry::visibleTo(Auth::user())->with(['client', 'project', 'work_type', 'user'])
             ->whereNotNull(['client_id', 'project_id', 'work_type_id', 'end'])
             ->orderBy('created_at', 'desc')
             ->get()
@@ -29,7 +30,7 @@ class TimeEntryController extends Controller
     /**
      * Initialize a new time entry.
      */
-    public function init_time_entry(Request $request): \Illuminate\Http\JsonResponse
+    public function init_time_entry(Request $request): JsonResponse
     {
         $time_entry_check = TimeEntry::where('user_id', $request->user_id)
             ->whereNull('end')
@@ -59,7 +60,7 @@ class TimeEntryController extends Controller
     /**
      * Create a new time entry.
      */
-    public function create_time_entry(Request $request): \Illuminate\Http\JsonResponse
+    public function create_time_entry(Request $request): JsonResponse
     {
         $validator = $this->validateTimeEntry($request, [
             'start' => 'required',
@@ -85,9 +86,9 @@ class TimeEntryController extends Controller
     /**
      * Get a specific time entry.
      */
-    public function get_time_entry($id): \Illuminate\Http\JsonResponse
+    public function get_time_entry($id): JsonResponse
     {
-        $time_entry = TimeEntry::find($id);
+        $time_entry = TimeEntry::visibleTo(Auth::user())->find($id);
 
         if (! $time_entry) {
             return response()->json(['error' => 'Time entry not found'], 404);
@@ -99,7 +100,7 @@ class TimeEntryController extends Controller
     /**
      * Update a specific time entry.
      */
-    public function update_time_entry(Request $request, $id): \Illuminate\Http\JsonResponse
+    public function update_time_entry(Request $request, $id): JsonResponse
     {
         $time_entry = TimeEntry::find($id);
 
@@ -141,7 +142,7 @@ class TimeEntryController extends Controller
     /**
      * Delete a specific time entry.
      */
-    public function delete_time_entry($id): \Illuminate\Http\JsonResponse
+    public function delete_time_entry($id): JsonResponse
     {
         $time_entry = TimeEntry::find($id);
 
@@ -161,9 +162,9 @@ class TimeEntryController extends Controller
     /**
      * Get the duration of a time entry in decimal format.
      */
-    public function get_time_entry_decimal_duration($id): \Illuminate\Http\JsonResponse
+    public function get_time_entry_decimal_duration($id): JsonResponse
     {
-        $time_entry = TimeEntry::find($id);
+        $time_entry = TimeEntry::visibleTo(Auth::user())->find($id);
 
         if (! $time_entry) {
             return response()->json(['error' => 'Time entry not found'], 404);
@@ -175,9 +176,9 @@ class TimeEntryController extends Controller
     /**
      * Get the duration of a time entry in hours format.
      */
-    public function get_time_entry_duration_in_hours($id): \Illuminate\Http\JsonResponse
+    public function get_time_entry_duration_in_hours($id): JsonResponse
     {
-        $time_entry = TimeEntry::find($id);
+        $time_entry = TimeEntry::visibleTo(Auth::user())->find($id);
 
         if (! $time_entry) {
             return response()->json(['error' => 'Time entry not found'], 404);
@@ -189,9 +190,9 @@ class TimeEntryController extends Controller
     /**
      * Get ongoing time entries for a specific user.
      */
-    public function get_ongoing_time_entry_for_user($user_id): \Illuminate\Http\JsonResponse
+    public function get_ongoing_time_entry_for_user($user_id): JsonResponse
     {
-        $time_entry = TimeEntry::where('user_id', $user_id)
+        $time_entry = TimeEntry::visibleTo(Auth::user())->where('user_id', $user_id)
             ->whereNull('end')
             ->first();
 

@@ -1,64 +1,39 @@
-@persist('modal')
 <div>
     @isset($jsPath)
         <script>{!! file_get_contents($jsPath) !!}</script>
     @endisset
-    @isset($cssPath)
-        <style>{!! file_get_contents($cssPath) !!}</style>
-    @endisset
 
     <div
-            x-data="LivewireUIModal()"
-            x-on:close.stop="setShowPropertyTo(false)"
-            x-on:keydown.escape.window="closeModalOnEscape()"
-            x-show="show"
-            class="fixed inset-0 z-10 overflow-y-auto"
-            style="display: none;"
+        x-data="LivewireUIModal()"
+        x-on:close.stop="setShowPropertyTo(false)"
+        x-on:keydown.escape.window="show && closeModalOnEscape()"
+        x-show="show"
+        x-cloak
+        class="fixed inset-0 z-40 overflow-y-auto"
     >
-        <div class="flex items-end justify-center min-h-screen px-4 pt-4 pb-10 text-center sm:block sm:p-0">
-            <div
-                    x-show="show"
-                    x-on:click="closeModalOnClickAway()"
-                    x-transition:enter="ease-out duration-300"
-                    x-transition:enter-start="opacity-0"
-                    x-transition:enter-end="opacity-100"
-                    x-transition:leave="ease-in duration-200"
-                    x-transition:leave-start="opacity-100"
-                    x-transition:leave-end="opacity-0"
-                    class="fixed inset-0 transition-all transform"
-            >
-                <div class="absolute inset-0 bg-day-7 opacity-40 dark:bg-night-7 dark:opacity-90 opacity-75"></div>
-            </div>
+        <div x-show="show" x-transition.opacity x-on:click="closeModalOnClickAway()" class="fixed inset-0 bg-[#171f26]/45 dark:bg-black/60"></div>
 
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
+        <div class="pointer-events-none relative flex min-h-full items-end justify-center sm:items-center sm:p-6">
             <div
-                    x-show="show && showActiveComponent"
-                    x-transition:enter="ease-out duration-300"
-                    x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave="ease-in duration-200"
-                    x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    x-bind:class="modalWidth"
-                    class="inline-block w-full align-bottom bg-white dark:bg-night-6 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full"
-                    id="modal-container"
-                    x-trap.noscroll.inert="show && showActiveComponent"
-                    aria-modal="true"
+                x-show="show && showActiveComponent"
+                x-transition:enter="transition duration-200 ease-out"
+                x-transition:enter-start="translate-y-4 opacity-0"
+                x-transition:enter-end="translate-y-0 opacity-100"
+                x-transition:leave="transition duration-150 ease-in"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                x-trap.noscroll.inert="show && showActiveComponent"
+                role="dialog"
+                aria-modal="true"
+                id="modal-container"
+                class="bg-bg pointer-events-auto w-full overflow-hidden rounded-t-2xl shadow-xl sm:max-w-[520px] sm:rounded-2xl"
             >
-                @forelse($components as $id => $component)
+                @foreach($components as $id => $component)
                     <div x-show.immediate="activeComponent == '{{ $id }}'" x-ref="{{ $id }}" wire:key="{{ $id }}">
-                        <div class="w-full bg-white dark:bg-night-6 overflow-hidden rounded shadow-lg">
-                            <div class="p-6 text-day-7 dark:text-white">
-                                @livewire($component['name'], $component['arguments'], key($id))
-                            </div>
-                        </div>
+                        @livewire($component['name'], $component['arguments'], key($id))
                     </div>
-                @empty
-                    <div></div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </div>
 </div>
-@endpersist

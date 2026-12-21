@@ -4,6 +4,8 @@ namespace App\Livewire\Clients;
 
 use App\Models\Client;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,37 +13,24 @@ class ClientsIndex extends Component
 {
     use WithPagination;
 
+    #[Url(except: '')]
     public string $query = '';
 
-    protected $listeners = [
-        'refreshClientsList' => '$refresh',
-    ];
+    #[On('refreshClientsList')]
+    public function refresh(): void {}
+
+    public function updatedQuery(): void
+    {
+        $this->resetPage();
+    }
 
     #[Computed]
     public function clients()
     {
-        if (! empty($this->query)) {
-            $results = Client::where('name', 'like', '%'.$this->query.'%')
-                ->orWhere('contact_name', 'like', '%'.$this->query.'%')
-                ->orWhere('contact_email', 'like', '%'.$this->query.'%')
-                ->orderBy('name', 'asc')->paginate(15);
-
-            return $results;
-        } else {
-            $results = Client::orderBy('name', 'asc')->paginate(15);
-
-            return $results;
-        }
-    }
-
-    public function updatedQuery()
-    {
-        $this->search();
-    }
-
-    public function search()
-    {
-        $this->resetPage();
+        return Client::withCount('projects')
+            ->when($this->query !== '', fn ($query) => $query->whereAny(['name', 'contact_name', 'contact_email'], 'like', '%'.$this->query.'%'))
+            ->orderBy('name')
+            ->paginate(15);
     }
 
     public function render()

@@ -22,11 +22,11 @@ More information about this project here [www.clockobot.com](https://clockobot.c
 Clockobot is built on top of Laravel using the TALL stack. To install it, ensure that you follow the steps below. If you encounter any difficulties, please refer to the extensive Laravel documentation before submitting a new issue.  
 
 ### Project requirements
-- PHP 8.2.0 Required: latest Laravel requires PHP 8.2.0 or greater.
+- PHP 8.3 or greater
+- Node 20.19 or 22.12 and greater, only to build the assets
 - curl 7.34.0: Laravel's HTTP client now requires curl 7.34.0 or greater.
 
 ### Noticeable composer dependencies
-- [filament/notifications](https://filamentphp.com/docs/3.x/notifications/installation)
 - [laravel/sanctum](https://laravel.com/docs/11.x/sanctum)
 - [livewire/livewire](https://laravel-livewire.com/)
 - [maatwebsite/excel](https://laravel-excel.com/)
@@ -36,7 +36,7 @@ Clockobot is built on top of Laravel using the TALL stack. To install it, ensure
 
 1. Clone the project: `git clone https://github.com/clockobot/clockobot.git`
 2. Install composer dependencies: `composer install`
-3. Install npm dependencies: `composer install`
+3. Install npm dependencies: `npm install`, then `npm run build`
 4. Copy .env.example to .env and amend its values accordingly.
 5. Run `php artisan migrate` or if you want some dummy data run `php artisan migrate --seed`
 6. Run `php artisan storage:link`
@@ -69,11 +69,17 @@ If you seeded dummy data during installation, you can login using the following 
 
 User: `clockobot@clockobot.com` | Password: `password`
 
-Once you're connected to the admin, create a new user using your email and **make sure to assign admin rights to it** . It will send you a link to reset your password. Once you've done so, login by using your newly created user. Feel free to then delete the default user created during installation. Note that deleting a user deletes all its data as well, so all the dummy data will be gone.
+Once you're connected to the admin, create a new user using your email and **make sure to assign admin rights to it** . It will send you a link to choose your password, valid for 7 days. Once you've done so, login by using your newly created user. Feel free to then delete the default user created during installation. Note that deleting a user deletes all its data as well, so all the dummy data will be gone.
 
 ### Disable registration
 User registration hasn't been removed by default but as the app allows you to add users, you might want to disable registration depending on how you want it to be setup.
 In order to do so, simply amend the value of `APP_ALLOW_REGISTER` in the .env file (true/false).
+
+### Verify email addresses
+Off by default. Set `APP_VERIFY_EMAIL=true` in the .env file to ask new users to confirm their address before they can use the app. Accepting an invitation counts as a confirmation. Accounts created before you turn it on have to confirm their address too.
+
+### Who sees what
+Admins see and edit the hours of everybody. Other users only see their own, in the app as well as through the API. Project totals always include everybody's hours.
 
 ### Api Ready (WIP)
 

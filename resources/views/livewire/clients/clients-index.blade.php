@@ -1,64 +1,42 @@
-<div>
-    <div class="page-layout">
-        <div class="page-wrapper">
-            <x-pages.header page_title="{{ __('timer.client_list') }}" page_intro="{{ __('timer.client_list_intro') }}">
-                <x-slot:page_actions>
-                    <x-pages.search-item
-                        inputId="query"
-                        inputName="query"
-                        placeholder="{{ __('timer.search_client') }}"
-                        enterAction="search"
-                        changeAction="search"
-                        model="query"
-                    />
+<div class="contents">
+    <x-ui.heading :title="__('timer.clients')">
+        <x-ui.button variant="main" x-on:click="Livewire.dispatch('openModal', { component: 'modals.clients.add-client-modal' })">{{ __('timer.add_client') }}</x-ui.button>
+    </x-ui.heading>
 
-                    <x-buttons.primary type="button" onclick="Livewire.dispatch('openModal', { component: 'modals.clients.add-client-modal' })">
-                        {{ __('timer.add_client') }}
-                    </x-buttons.primary>
-                </x-slot>
-            </x-pages.header>
+    <div class="flex"><x-ui.search :label="__('timer.search_client')" /></div>
 
-            <x-tables.table>
-                <x-slot:headers>
-                    <x-tables.th first>{{ __('timer.name') }}</x-tables.th>
-                    <x-tables.th class="hidden lg:table-cell">{{ __('timer.contact') }}</x-tables.th>
-                    <x-tables.th class="hidden lg:table-cell">{{ __('timer.email') }}</x-tables.th>
-                    <x-tables.th class="hidden lg:table-cell">{{ __('timer.phone') }}</x-tables.th>
-                    <x-tables.th last></x-tables.th>
-                </x-slot:headers>
+    @if($this->clients->isEmpty())
+        <x-ui.empty :title="__('ui.no_client_found')">{{ $query !== '' ? __('ui.try_other_filters') : __('ui.setup_client') }}</x-ui.empty>
+    @else
+        <table class="tbl">
+            <thead class="max-md:sr-only">
+                <tr>
+                    <th scope="col">{{ __('timer.client') }}</th>
+                    <th scope="col">{{ __('timer.contact') }}</th>
+                    <th scope="col">{{ __('timer.email') }}</th>
+                    <th scope="col">{{ __('timer.projects') }}</th>
+                    <th scope="col" class="w-12"><span class="sr-only">{{ __('ui.actions') }}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($this->clients as $client)
+                    <tr wire:key="client-{{ $client->id }}">
+                        <th scope="row"><span class="font-semibold">{{ $client->name }}</span><span class="text-muted block text-[13.5px] md:hidden">{{ $client->contact_name }}</span></th>
+                        <td class="max-md:hidden">{{ $client->contact_name }}@if($client->contact_phone)<span class="text-muted block text-[13.5px]">{{ $client->contact_phone }}</span>@endif</td>
+                        <td class="max-md:hidden">@if($client->contact_email)<a href="mailto:{{ $client->contact_email }}" class="text-link hover:underline">{{ $client->contact_email }}</a>@endif</td>
+                        <td class="max-md:text-right"><a href="{{ route('projects.index', ['client_id' => $client->id]) }}" wire:navigate class="text-link whitespace-nowrap hover:underline">{{ trans_choice('ui.projects_count', $client->projects_count) }}</a></td>
+                        <td class="num">
+                            <x-ui.menu :label="__('ui.actions_for', ['name' => $client->name])">
+                                <x-ui.menu-item icon="project" :href="route('projects.index', ['client_id' => $client->id])" wire:navigate>{{ __('ui.see_projects') }}</x-ui.menu-item>
+                                <x-ui.menu-item icon="edit" x-on:click="Livewire.dispatch('openModal', { component: 'modals.clients.edit-client-modal', arguments: { id: {{ $client->id }} } })">{{ __('timer.modify') }}</x-ui.menu-item>
+                                <x-ui.menu-item icon="trash" danger x-on:click="Livewire.dispatch('openModal', { component: 'modals.clients.delete-client-modal', arguments: { id: {{ $client->id }} } })">{{ __('timer.delete') }}</x-ui.menu-item>
+                            </x-ui.menu>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
-                <x-slot:body>
-                    @forelse($this->clients() as $client)
-                        <x-tables.tr>
-                            <x-tables.td first>
-                                {{ $client->name }}
-                                <span class="block lg:hidden text-day-6 dark:text-night-1 mt-0.5">{{ $client->contact_name }}</span>
-                                <span class="block lg:hidden whitespace-normal break-words text-day-6 dark:text-night-1 mt-0.5">{{ $client->contact_email }}</span>
-                                <span class="block lg:hidden whitespace-normal break-words text-day-6 dark:text-night-1 mt-0.5">{{ $client->contact_phone }}</span>
-                            </x-tables.td>
-                            <x-tables.td class="hidden lg:table-cell">
-                                {{ $client->contact_name }}
-                            </x-tables.td>
-                            <x-tables.td class="hidden lg:table-cell">{{ $client->contact_email }}</x-tables.td>
-                            <x-tables.td class="hidden lg:table-cell">{{ $client->contact_phone }}</x-tables.td>
-
-                            <x-tables.td last>
-                                <x-buttons.icons.edit wire:key="{{ 'edit-' . $client->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.clients.edit-client-modal', arguments: {id: {{ $client->id }} } })"></x-buttons.icons.edit>
-                                <x-buttons.icons.delete wire:key="{{ 'delete-' . $client->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.clients.delete-client-modal', arguments: {id: {{ $client->id}} } })"></x-buttons.icons.delete>
-                            </x-tables.td>
-                        </x-tables.tr>
-                    @empty
-                        {{-- div needed so "forelse" works correctly--}}
-                        <div>
-                            <x-tables.no-results />
-                        </div>
-                    @endforelse
-                </x-slot:body>
-            </x-tables.table>
-
-{{--            <div wire:ignore>--}}
-                {{ $this->clients()->links() }}
-{{--            </div>--}}
-        </div>
-    </div>
+    {{ $this->clients->links() }}
 </div>

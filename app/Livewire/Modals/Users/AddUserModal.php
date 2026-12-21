@@ -4,7 +4,8 @@ namespace App\Livewire\Modals\Users;
 
 use App\Livewire\Concerns\RequiresAdmin;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Notifications\Invitation;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ class AddUserModal extends ModalComponent
     {
         return [
             'name' => 'required|string|max:120',
-            'email' => 'required|email',
+            'email' => 'required|email|max:255|unique:users',
             'locale' => 'required|in:en,fr,es,de',
             'is_admin' => 'boolean',
         ];
@@ -38,6 +39,7 @@ class AddUserModal extends ModalComponent
             'name.required' => __('validation.name_required'),
             'name.max' => __('validation.name_max'),
             'email.required' => __('validation.email_required'),
+            'email.unique' => __('ui.email_taken'),
             'email.email' => __('validation.email_valid'),
             'locale.required' => __('validation.locale_required'),
             'locale.in' => __('validation.locale_in'),
@@ -51,11 +53,10 @@ class AddUserModal extends ModalComponent
 
         $user = new User([
             'name' => $this->name,
-            'contact_name' => $this->name,
             'email' => $this->email,
-            'email_verified_at' => Carbon::now()->format('Y-m-d H:i:s'),
+            'locale' => $this->locale,
             'is_admin' => $this->is_admin,
-            'password' => Hash::make(Str::random(8)), // temporary password
+            'password' => Hash::make(Str::random(40)), // replaced when the invitation is accepted
         ]);
 
         $user->save();
@@ -63,7 +64,10 @@ class AddUserModal extends ModalComponent
         $this->dispatch('refreshUsersList');
         $this->closeModal();
 
-        $status = Password::sendResetLink(['email' => $this->email]);
+        $status = Password::broker('invitations')->sendResetLink(
+            ['email' => $this->email],
+            fn (User $user, string $token) => $user->notify(new Invitation($token, Auth::user()))
+        );
 
         if ($status === Password::RESET_LINK_SENT) {
             $this->dispatch('notify', ['type' => 'success', 'message' => __('notifications.user_add_success')]);

@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Livewire\Projects;
 
+use App\Livewire\Projects\ProjectShowTimeEntries;
 use App\Livewire\Projects\ProjectsIndex;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\TimeEntry;
+use App\Models\User;
 use App\Models\WorkType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -21,14 +23,15 @@ class ProjectsIndexTest extends TestCase
     {
         $client = Client::factory()->create();
 
-        Project::factory()->create([
+        $project = Project::factory()->create([
             'client_id' => $client->id,
         ]);
 
         Livewire::test(ProjectsIndex::class)
             ->assertHasNoErrors()
             ->assertSet('query', '')
-            ->assertSet('projects', Project::with('client')->orderBy('title', 'asc')->paginate(15));
+            ->assertSee($project->title)
+            ->assertCount('projects', 1);
     }
 
     #[Group('projects')]
@@ -48,7 +51,7 @@ class ProjectsIndexTest extends TestCase
 
         Livewire::test(ProjectsIndex::class)
             ->set('query', 'project 1')
-            ->call('search')
+            ->assertCount('projects', 1)
             ->assertHasNoErrors();
 
         Livewire::test(ProjectsIndex::class)
@@ -132,5 +135,47 @@ class ProjectsIndexTest extends TestCase
         ]);
 
         $this->assertEquals(10, $project->fresh()->hours_consumption());
+    }
+
+    #[Group('projects')]
+    public function test_projects_can_be_filtered_by_client_and_sorted_by_deadline(): void
+    {
+        $this->createLoggedUser();
+        [$client, $other] = Client::factory(2)->create();
+        Project::factory()->create(['client_id' => $client->id, 'title' => 'A', 'deadline' => null]);
+        Project::factory()->create(['client_id' => $client->id, 'title' => 'B', 'deadline' => now()->addMonth()]);
+        Project::factory()->create(['client_id' => $other->id, 'title' => 'C', 'deadline' => now()->addDay()]);
+
+        $test = Livewire::test(ProjectsIndex::class)->dispatch('refreshProjectsList')->set('sort', 'deadline');
+        $this->assertSame(['C', 'B', 'A'], $test->projects->pluck('title')->all());
+
+        $test->set('client_id', (string) $client->id)->assertCount('projects', 2);
+    }
+
+    #[Group('projects')]
+    public function test_the_project_page_hides_the_hours_of_others(): void
+    {
+        $colleague = User::factory()->create(['name' => 'Emma Rochat']);
+        $entry = $this->entryFor($colleague);
+
+        $this->createLoggedUser();
+        Livewire::test(ProjectShowTimeEntries::class, ['project' => $entry->project])
+            ->dispatch('timeEntriesUpdated')
+            ->assertCount('entries', 0)
+            ->assertDontSee('Emma Rochat');
+
+        $this->createLoggedAdminUser();
+        Livewire::test(ProjectShowTimeEntries::class, ['project' => $entry->project])
+            ->assertCount('entries', 1)
+            ->assertSee('Emma Rochat');
+    }
+
+    #[Group('projects')]
+    public function test_the_budget_reads_as_a_sentence(): void
+    {
+        $project = $this->entryFor($this->createLoggedUser())->project;
+
+        $project->hour_estimate = 9.5;
+        $this->assertSame('7.5 h left of 9.5 h', $project->budgetSummary());
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,7 @@ class TimeEntry extends Model
         return [
             'start' => 'datetime',
             'end' => 'datetime',
+            'billable' => 'boolean',
         ];
     }
 
@@ -51,6 +53,30 @@ class TimeEntry extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Entries that are done and complete, the only ones that count in totals.
+     */
+    public function scopeFinished(Builder $query): void
+    {
+        $query->whereNotNull(['client_id', 'project_id', 'work_type_id', 'end']);
+    }
+
+    /**
+     * Admins see everybody's entries, other users their own.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->when(! $user->is_admin, fn (Builder $query) => $query->where('user_id', $user->id));
+    }
+
+    /**
+     * Length in minutes, up to now when the timer is still running.
+     */
+    public function minutes(): int
+    {
+        return (int) floor($this->start->diffInMinutes($this->end ?? now(), true));
     }
 
     /**

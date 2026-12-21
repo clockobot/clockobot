@@ -1,61 +1,42 @@
-<div>
-    <div class="page-layout">
-        <div class="page-wrapper">
-            <x-pages.header page_title="{{ __('timer.users') }}" page_intro="">
-                <x-slot:page_actions>
-                    <x-pages.search-item
-                        inputId="query"
-                        inputName="query"
-                        placeholder="{{ __('timer.search_user') }}"
-                        enterAction="search"
-                        changeAction="search"
-                        model="query"
-                    />
+<div class="contents">
+    <x-ui.heading :title="__('timer.users')">
+        <x-ui.button variant="main" x-on:click="Livewire.dispatch('openModal', { component: 'modals.users.add-user-modal' })">{{ __('ui.invite') }}</x-ui.button>
+    </x-ui.heading>
 
-                    <x-buttons.primary type="button" onclick="Livewire.dispatch('openModal', { component: 'modals.users.add-user-modal' })">
-                        {{ __('timer.add_user') }}
-                    </x-buttons.primary>
-                </x-slot>
-            </x-pages.header>
+    <div class="flex"><x-ui.search :label="__('timer.search_user')" /></div>
 
-            <x-tables.table>
-                <x-slot:headers>
-                    <x-tables.th first class="hidden md:table-cell"><span class="sr-only">Avatar</span></x-tables.th>
-                    <x-tables.th>{{ __('timer.name') }}</x-tables.th>
-                    <x-tables.th class="hidden lg:table-cell">{{ __('timer.email') }}</x-tables.th>
-                    <x-tables.th last></x-tables.th>
-                </x-slot:headers>
+    <table class="tbl">
+        <thead class="max-md:sr-only">
+            <tr>
+                <th scope="col">{{ __('timer.name') }}</th>
+                <th scope="col">{{ __('timer.email') }}</th>
+                <th scope="col">{{ __('ui.role') }}</th>
+                <th scope="col" class="w-12"><span class="sr-only">{{ __('ui.actions') }}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($this->users as $user)
+                @php $isMe = $user->is(Auth::user()); @endphp
+                <tr wire:key="user-{{ $user->id }}">
+                    <th scope="row"><span class="flex items-center gap-2.5"><x-ui.avatar :user="$user" /><span class="min-w-0"><span class="block font-semibold">{{ $user->name }}</span><span class="text-muted block truncate text-[13.5px] md:hidden">{{ $user->email }}</span></span></span></th>
+                    <td class="text-muted max-md:hidden">{{ $user->email }}</td>
+                    <td class="max-md:text-right">{{ $user->is_admin ? __('ui.admin') : __('ui.member') }}</td>
+                    <td class="num">
+                        <x-ui.menu :label="__('ui.actions_for', ['name' => $user->name])">
+                            <x-ui.menu-item icon="list" :href="route('time_entries.index', ['user_id' => $user->id])" wire:navigate>{{ __('ui.see_entries') }}</x-ui.menu-item>
+                            @if($isMe)
+                                <x-ui.menu-item icon="user" :href="route('settings.index')" wire:navigate>{{ __('ui.your_profile') }}</x-ui.menu-item>
+                                <x-ui.menu-item icon="trash" danger :disabled="__('ui.not_your_own')">{{ __('timer.delete') }}</x-ui.menu-item>
+                            @else
+                                <x-ui.menu-item icon="edit" x-on:click="Livewire.dispatch('openModal', { component: 'modals.users.edit-user-modal', arguments: { id: {{ $user->id }} } })">{{ __('timer.modify') }}</x-ui.menu-item>
+                                <x-ui.menu-item icon="trash" danger x-on:click="Livewire.dispatch('openModal', { component: 'modals.users.delete-user-modal', arguments: { id: {{ $user->id }} } })">{{ __('timer.delete') }}</x-ui.menu-item>
+                            @endif
+                        </x-ui.menu>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 
-                <x-slot:body>
-                    @forelse($this->users as $user)
-                        <x-tables.tr>
-                            <x-tables.td first class="hidden md:table-cell">
-                                <div>
-                                    <x-tables.table-avatar :user="$user" />
-                                </div>
-                            </x-tables.td>
-                            <x-tables.td>
-                                {{ $user->name }}
-                                <span class="block lg:hidden text-day-6 dark:text-night-1 mt-0.5 break-all">{{ $user->email }}</span>
-                            </x-tables.td>
-                            <x-tables.td class="hidden lg:table-cell break-all">
-                                {{ $user->email }}
-                            </x-tables.td>
-                            <x-tables.td last>
-                                <x-buttons.icons.edit wire:key="{{ 'edit-' . $user->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.users.edit-user-modal', arguments: {id: {{ $user->id }} } })"></x-buttons.icons.edit>
-                                <x-buttons.icons.delete wire:key="{{ 'delete-' . $user->id }}" onclick="Livewire.dispatch('openModal', {component: 'modals.users.delete-user-modal', arguments: {id: {{ $user->id}} } })"></x-buttons.icons.delete>
-                            </x-tables.td>
-                        </x-tables.tr>
-                    @empty
-                        {{-- div needed so "forelse" works correctly--}}
-                        <div>
-                            <x-tables.no-results />
-                        </div>
-                    @endforelse
-                </x-slot:body>
-            </x-tables.table>
-
-            {{ $this->users->links() }}
-        </div>
-    </div>
+    {{ $this->users->links() }}
 </div>
