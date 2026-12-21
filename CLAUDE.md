@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Clockobot is a time tracking application for freelancers built on Laravel 12 using the TALL stack (Tailwind CSS, Alpine.js, Laravel, Livewire). It allows users to track time against estimates, create billable/non-billable entries, and generate customized reports.
+Clockobot is a time tracking application for freelancers built on Laravel 13 using the TALL stack (Tailwind CSS, Alpine.js, Laravel, Livewire). It allows users to track time against estimates, create billable/non-billable entries, and generate customized reports.
 
 **Tech Stack:**
-- Laravel 12 (PHP 8.3+)
+- Laravel 13 (PHP 8.3+)
 - Livewire 3 for reactive components
 - Tailwind CSS 4 for styling (no config file, everything is in `resources/css/app.css`)
 - Alpine.js for frontend interactivity (bundled with Livewire, never import it)

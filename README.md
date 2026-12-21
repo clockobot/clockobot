@@ -27,7 +27,7 @@ Clockobot is built on top of Laravel using the TALL stack. To install it, ensure
 - curl 7.34.0: Laravel's HTTP client now requires curl 7.34.0 or greater.
 
 ### Noticeable composer dependencies
-- [laravel/sanctum](https://laravel.com/docs/12.x/sanctum)
+- [laravel/sanctum](https://laravel.com/docs/13.x/sanctum)
 - [livewire/livewire](https://laravel-livewire.com/)
 - [maatwebsite/excel](https://laravel-excel.com/)
 - [wire-elements/modal](https://github.com/wire-elements/modal)
@@ -57,7 +57,7 @@ MAIL_FROM_ADDRESS=
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-Feel free to use the setup you like when using Laravel apps: https://laravel.com/docs/12.x/mail
+Feel free to use the setup you like when using Laravel apps: https://laravel.com/docs/13.x/mail
 
 ### First connexion
 
