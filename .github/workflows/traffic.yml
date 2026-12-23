@@ -1,0 +1,54 @@
+name: Traffic history
+
+# GitHub only keeps 14 days of traffic: this saves it every day
+# to traffic.csv on the "traffic" branch, so it adds up over time.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Switch to the traffic branch
+      run: git switch traffic || git switch --orphan traffic
+    - name: Fetch the last 14 days
+      env:
+        GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+      run: |
+        clones=$(gh api "repos/$GITHUB_REPOSITORY/traffic/clones")
+        views=$(gh api "repos/$GITHUB_REPOSITORY/traffic/views")
+        jq -rn --argjson c "$clones" --argjson v "$views" '
+          ($c.clones | map({key: .timestamp[:10], value: .}) | from_entries) as $cs
+          | ($v.views | map({key: .timestamp[:10], value: .}) | from_entries) as $vs
+          | (($cs + $vs) | keys)[] as $d
+          | [$d, ($cs[$d].count // 0), ($cs[$d].uniques // 0), ($vs[$d].count // 0), ($vs[$d].uniques // 0)]
+          | map(tostring) | join(",")' > "$RUNNER_TEMP/new.csv"
+    - name: Merge into traffic.csv
+      run: |
+        # The latest figures win: the current day is only complete on the next run
+        { tail -n +2 traffic.csv 2>/dev/null; cat "$RUNNER_TEMP/new.csv"; } \
+          | tac | awk -F, '!seen[$1]++' | sort > "$RUNNER_TEMP/rows.csv"
+        { echo "date,clones,unique_clones,views,unique_views"; cat "$RUNNER_TEMP/rows.csv"; } > traffic.csv
+    - name: Update the badge
+      run: |
+        # Read by shields.io for the clones badge in the README
+        total=$(awk -F, 'NR > 1 { n += $2 } END { print n + 0 }' traffic.csv)
+        jq -n --arg n "$total" '{schemaVersion: 1, label: "clones", message: $n, color: "84cc16"}' > clones.json
+    - name: Commit
+      run: |
+        git add traffic.csv clones.json
+        git diff --cached --quiet && exit 0
+        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+          commit -q -m "Traffic as of $(date -u +%F)"
+        git push -q origin traffic
