@@ -2,6 +2,7 @@
 
 ![Static Badge](https://img.shields.io/badge/coverage%20-%20100%25%20-%20%2384cc16)
 ![Static Badge](https://img.shields.io/badge/license%20-%20MIT%20-%20%2384cc16)
+![Clones](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fclockobot%2Fclockobot%2Ftraffic%2Fclones.json)
 
 
 ## About Clockobot
